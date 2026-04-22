@@ -1,0 +1,368 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Axadio Chess | O'ynash</title>
+    <style>
+        :root {
+            --bg: #0b0f1a;
+            --panel: #1f2937;
+            --text: #f9fafb;
+            --muted: #94a3b8;
+            --line: #334155;
+            --accent: #3b82f6;
+            --success: #22c55e;
+            --light-square: #ebecd0;
+            --dark-square: #779556;
+            --glass: rgba(31, 41, 55, 0.6);
+        }
+
+        * { box-sizing: border-box; transition: all 0.2s ease; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(circle at center, #1e293b, #0b0f1a);
+            color: var(--text);
+            font-family: 'Inter', "Segoe UI", sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            z-index: 1;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .header h1 { margin: 0; font-size: 1.8rem; letter-spacing: -1px; }
+
+        .back-btn {
+            background: var(--glass);
+            border: 1px solid var(--line);
+            color: var(--text);
+            padding: 10px 20px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+        }
+
+        .back-btn:hover { border-color: var(--accent); background: rgba(59, 130, 246, 0.1); }
+
+        .game-layout {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 30px;
+            align-items: start;
+        }
+
+        .card {
+            background: var(--glass);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 25px;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+
+        /* Chess Board Styles */
+        .board-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0,0,0,0.2);
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        .chessboard {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            width: 560px;
+            height: 560px;
+            border: 5px solid #2a3441;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .square {
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .square.light { background: var(--light-square); }
+        .square.dark { background: var(--dark-square); }
+        .square.highlight { background: rgba(255, 255, 0, 0.4) !important; }
+        .square.selected { background: rgba(59, 130, 246, 0.5) !important; }
+
+        .piece {
+            width: 100%;
+            height: 100%;
+            background-image: url('{% static "images/ChessPiecesArray.png" %}');
+            background-size: 600% 200%; /* 6 turdagi dona, 2 xil rang */
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        /* Sidebar Info Styles */
+        .section-title {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--muted);
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--line);
+            padding-bottom: 5px;
+        }
+
+        .modes-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .mode-card {
+            background: #111827;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .mode-card:hover { border-color: var(--accent); }
+        .mode-card.selected { border-color: var(--success); background: rgba(34, 197, 94, 0.1); }
+
+        .mode-time { font-size: 1.2rem; font-weight: 800; color: #fff; }
+
+        .start-button {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, var(--accent), #1d4ed8);
+            color: white;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .start-button:disabled { opacity: 0.5; cursor: not-allowed; filter: grayscale(1); }
+
+        .info-box {
+            background: rgba(0,0,0,0.2);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .move-history {
+            height: 200px;
+            overflow-y: auto;
+            background: #0f172a;
+            border-radius: 8px;
+            padding: 10px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .move-item {
+            background: #1e293b;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 1000px) {
+            .game-layout { grid-template-columns: 1fr; }
+            .chessboard { width: 90vw; height: 90vw; }
+            .square { width: auto; height: auto; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>♟️ Axadio Chess Match</h1>
+            <a href="{% url 'main_game' %}" class="back-btn">Chiqish</a>
+        </div>
+
+        <div class="game-layout">
+            <div class="card board-container">
+                <div class="chessboard" id="chessboard"></div>
+            </div>
+
+            <div class="right-panel">
+                <div class="card" id="setup-card">
+                    <div class="section-title">Vaqtni tanlang</div>
+                    <div class="modes-grid">
+                        <div class="mode-card" data-time="1">
+                            <div class="mode-time">1</div>
+                            <div style="font-size: 0.7rem;">Bullet</div>
+                        </div>
+                        <div class="mode-card" data-time="5">
+                            <div class="mode-time">5</div>
+                            <div style="font-size: 0.7rem;">Blitz</div>
+                        </div>
+                        <div class="mode-card" data-time="10">
+                            <div class="mode-time">10</div>
+                            <div style="font-size: 0.7rem;">Rapid</div>
+                        </div>
+                    </div>
+                    <button class="start-button" id="startBtn" disabled>🚀 Jangga kirish</button>
+                </div>
+
+                <div class="card" id="status-card" style="margin-top: 0;">
+                    <div class="section-title">O'yin holati</div>
+                    <div class="info-box">
+                        <div class="info-row">
+                            <span class="label" style="color: var(--muted)">Vaqt:</span>
+                            <span class="value" id="gameTimer" style="font-weight: 800; color: var(--accent);">00:00</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label" style="color: var(--muted)">Holat:</span>
+                            <span class="value" id="gameState">Kutilmoqda</span>
+                        </div>
+                    </div>
+
+                    <div class="section-title">Raqib</div>
+                    <div class="info-box">
+                        <div class="info-row"><span>Ism:</span><span class="value">{{ opponent.username|default:"Grandmaster AI" }}</span></div>
+                        <div class="info-row"><span>Reyting:</span><span class="value" style="color: var(--success)">{{ opponent.rating|default:"2400" }}</span></div>
+                    </div>
+
+                    <div class="section-title">Yurishlar</div>
+                    <div class="move-history" id="moveHistory">
+                        </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form style="display:none;">{% csrf_token %}</form>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.12.1/chess.min.js"></script>
+    <script>
+        const chessboard = document.getElementById('chessboard');
+        let board = new Chess();
+        let gameStarted = false;
+
+        function getPieceSprite(piece) {
+            const pieceOrder = { k: 0, q: 1, r: 2, b: 3, n: 4, p: 5 };
+            const x = pieceOrder[piece.type];
+            const y = piece.color === 'w' ? 0 : 1;
+            return { x, y };
+        }
+
+        function renderBoard() {
+            chessboard.innerHTML = '';
+            const position = board.board();
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    const square = document.createElement('div');
+                    const squareName = String.fromCharCode(97 + c) + (8 - r);
+                    square.className = `square ${(r + c) % 2 === 0 ? 'light' : 'dark'}`;
+                    square.dataset.square = squareName;
+
+                    const piece = position[r][c];
+                    if (piece) {
+                        const pieceEl = document.createElement('div');
+                        pieceEl.className = 'piece';
+                        const sprite = getPieceSprite(piece);
+                        pieceEl.style.backgroundPosition = `${(sprite.x * -100)}% ${(sprite.y * -100)}%`;
+                        square.appendChild(pieceEl);
+                    }
+                    
+                    square.onclick = () => handleSquareClick(squareName);
+                    chessboard.appendChild(square);
+                }
+            }
+        }
+
+        let selectedSquare = null;
+        function handleSquareClick(square) {
+            if (!gameStarted) return;
+            
+            if (selectedSquare === square) {
+                selectedSquare = null;
+                renderBoard();
+                return;
+            }
+
+            const move = board.move({ from: selectedSquare, to: square, promotion: 'q' });
+            if (move) {
+                selectedSquare = null;
+                renderBoard();
+                updateHistory();
+                setTimeout(opponentMove, 500);
+            } else {
+                selectedSquare = square;
+                renderBoard();
+                const squareEl = document.querySelector(`[data-square="${square}"]`);
+                if (squareEl) squareEl.classList.add('selected');
+            }
+        }
+
+        function updateHistory() {
+            const history = board.history();
+            const container = document.getElementById('moveHistory');
+            container.innerHTML = history.map((m, i) => `<div class="move-item">${i+1}. ${m}</div>`).join('');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function opponentMove() {
+            const moves = board.moves();
+            if (moves.length > 0) {
+                const randomMove = moves[Math.floor(Math.random() * moves.length)];
+                board.move(randomMove);
+                renderBoard();
+                updateHistory();
+            }
+        }
+
+        // Mode selection
+        document.querySelectorAll('.mode-card').forEach(card => {
+            card.onclick = () => {
+                document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+                document.getElementById('startBtn').disabled = false;
+            };
+        });
+
+        document.getElementById('startBtn').onclick = () => {
+            gameStarted = true;
+            document.getElementById('setup-card').style.display = 'none';
+            document.getElementById('gameState').textContent = "O'yin ketmoqda";
+            renderBoard();
+        };
+
+        renderBoard();
+    </script>
+</body>
+</html>

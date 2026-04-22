@@ -1,0 +1,216 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Axadio Chess | Lobby</title>
+    <style>
+        :root {
+            --bg: #0b0f1a;
+            --panel: #1f2937;
+            --text: #f9fafb;
+            --muted: #94a3b8;
+            --line: #334155;
+            --accent: #3b82f6;
+            --block-bg: rgba(31, 41, 55, 0.7);
+            --surface: rgba(15, 23, 42, 0.4);
+            --neon-gold: #fbbf24;
+        }
+
+        * { box-sizing: border-box; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #0b0f1a;
+            color: var(--text);
+            font-family: "Segoe UI", Roboto, sans-serif;
+            padding: 15px;
+            overflow-x: hidden;
+        }
+
+        .spotlight-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            pointer-events: none; z-index: 0;
+            background: radial-gradient(600px circle at var(--x, 50%) var(--y, 50%), rgba(59, 130, 246, 0.1), transparent 80%);
+        }
+
+        .emoji-rain {
+            position: fixed;
+            top: -50px;
+            font-size: 20px;
+            z-index: 999;
+            pointer-events: none;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+
+        .layout { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+
+        .topbar { margin-bottom: 15px; text-align: center; }
+        .title { margin: 0; font-size: 1.8rem; font-weight: 800; background: linear-gradient(90deg, #fff, #94a3b8); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .main-grid { display: grid; grid-template-columns: 1fr 280px; gap: 20px; }
+
+        .game-area {
+            flex: 1; min-height: 350px; background: var(--surface); border: 1px solid var(--line);
+            border-radius: 20px; backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;
+        }
+
+        .chess-placeholder {
+            width: min(300px, 80vw); height: min(300px, 80vw); display: grid; grid-template-columns: repeat(8, 1fr); border: 2px solid #334155; opacity: 0.15;
+        }
+        .chess-placeholder div { aspect-ratio: 1/1; }
+        .chess-placeholder div:nth-child(odd) { background: #475569; }
+        .chess-placeholder div:nth-child(even) { background: #1e293b; }
+
+        .right-panel { display: flex; flex-direction: column; gap: 12px; }
+        .account-panel { display: flex; align-items: center; gap: 12px; background: var(--block-bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+        .avatar { width: 45px; height: 45px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; background: linear-gradient(135deg, #3b82f6, #06b6d4); font-size: 1.2rem; }
+        
+        .actions { display: flex; flex-direction: column; gap: 8px; }
+        
+        /* Dropdown System */
+        .dropdown-wrapper { position: relative; width: 100%; }
+        
+        .main-btn {
+            display: flex; align-items: center; justify-content: space-between;
+            width: 100%; padding: 14px 16px; border-radius: 12px;
+            background: var(--block-bg); border: 1px solid var(--line);
+            color: var(--text); font-weight: 600; cursor: pointer;
+        }
+
+        .dropdown-options {
+            max-height: 0; opacity: 0; overflow: hidden;
+            display: flex; flex-direction: column; gap: 5px;
+            transition: all 0.4s ease;
+        }
+
+        .dropdown-wrapper:hover .dropdown-options,
+        .dropdown-wrapper:focus-within .dropdown-options {
+            max-height: 250px; opacity: 1; margin-top: 8px; padding-bottom: 5px;
+        }
+
+        .sub-btn {
+            padding: 12px 16px; border-radius: 10px; background: rgba(0,0,0,0.3); border: 1px solid var(--line);
+            color: #d1d5db; font-size: 0.9rem; text-decoration: none; display: flex; align-items: center; gap: 10px;
+        }
+        .sub-btn:hover { border-color: var(--accent); color: white; background: rgba(59, 130, 246, 0.1); }
+
+        /* Standalone Buttons */
+        .action-link {
+            display: flex; align-items: center; justify-content: space-between;
+            text-decoration: none; border: 1px solid var(--line); border-radius: 12px;
+            padding: 14px 16px; color: var(--text); font-weight: 600;
+            background: var(--block-bg);
+        }
+        .action-link:hover { border-color: var(--accent); background: rgba(59, 130, 246, 0.1); }
+
+        .donate-btn:hover { color: var(--neon-gold); border-color: var(--neon-gold); }
+        .logout-btn { border-color: rgba(239, 68, 68, 0.3); color: #fca5a5; }
+
+        .status-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 15px; }
+        .status-card { background: var(--block-bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center; }
+        .status-label { font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
+        .status-value { font-size: 1.3rem; font-weight: 800; color: #fff; }
+
+        @media (max-width: 850px) { 
+            .main-grid { grid-template-columns: 1fr; } 
+            .right-panel { order: 2; }
+            .left-content { order: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="spotlight-bg" id="spotlight"></div>
+
+    <div class="layout">
+        <div class="topbar"><h1 class="title">Axadio Chess</h1></div>
+
+        <div class="main-grid">
+            <div class="left-content">
+                <div class="game-area">
+                    <div class="chess-placeholder" id="board"></div>
+                    <div style="position: absolute; text-align: center; z-index: 2; background: rgba(11, 15, 26, 0.6); padding: 15px; border-radius: 15px; backdrop-filter: blur(5px);">
+                        <h2 style="margin: 0; font-size: 1.1rem;">Navbatingizni kuting</h2>
+                    </div>
+                </div>
+
+                <div class="status-row">
+                    <div class="status-card">
+                        <div class="status-label">🟢 Onlayn</div>
+                        <div class="status-value">{{ online_count|default:"2" }}</div>
+                    </div>
+                    <div class="status-card">
+                        <div class="status-label">🎮 O'yinda</div>
+                        <div class="status-value">{{ in_game_count|default:"0" }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="right-panel">
+                <div class="account-panel">
+                    <div class="avatar">{{ user.username|slice:":1"|upper|default:"A" }}</div>
+                    <div class="account-meta">
+                        <div style="font-weight: 700;">{{ user.username|default:"axadio" }}</div>
+                        <div style="color: #22c55e; font-size: 0.75rem;">Reyting: {{ user_rating|default:"1000" }}</div>
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <div class="dropdown-wrapper" tabindex="0">
+                        <div class="main-btn"><span>🎮 O'ynash</span> <span>↓</span></div>
+                        <div class="dropdown-options">
+                            <a href="{% url 'play' %}" class="sub-btn">🔍 Raqib topish</a>
+                            <a href="{% url 'play' %}" class="sub-btn">👥 Do'stim bilan</a>
+                            <a href="{% url 'play_with_ai' %}" class="sub-btn">🤖 AI bilan</a>
+                        </div>
+                    </div>
+
+                    <a class="action-link" href="{% url 'settings' %}"><span>⚙️ Sozlamalar</span> <span>→</span></a>
+                    
+                    <div class="dropdown-wrapper" tabindex="0">
+                        <div class="main-btn"><span>🎧 Support</span> <span>↓</span></div>
+                        <div class="dropdown-options">
+                            <a href="https://t.me/ASADBEK_UMFT" target="_blank" class="sub-btn">✈️ Telegram</a>
+                            <a href="https://instagram.com/axadio_ff" target="_blank" class="sub-btn">📸 Instagram</a>
+                        </div>
+                    </div>
+
+                    <a class="action-link donate-btn" href="{% url 'donate' %}"><span>🍨 Muzqaymoq haqqi</span> <span>→</span></a>
+                    <a class="action-link logout-btn" href="{% url 'logout' %}"><span>🚪 Chiqish</span></a>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <script>
+        const board = document.getElementById('board');
+        for (let i = 0; i < 64; i++) board.appendChild(document.createElement('div'));
+
+        const spotlight = document.getElementById('spotlight');
+        const updateSpotlight = (x, y) => {
+            spotlight.style.setProperty('--x', `${x}px`);
+            spotlight.style.setProperty('--y', `${y}px`);
+        };
+        window.addEventListener('mousemove', e => updateSpotlight(e.clientX, e.clientY));
+        window.addEventListener('touchmove', e => updateSpotlight(e.touches[0].clientX, e.touches[0].clientY));
+
+        const emojis = ['♟️', '🏰', '👑', '✨', '🍦'];
+        function createEmoji() {
+            const emoji = document.createElement('div');
+            emoji.className = 'emoji-rain';
+            emoji.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+            emoji.style.left = Math.random() * 100 + "vw";
+            emoji.style.animationDuration = Math.random() * 2 + 3 + "s";
+            emoji.style.opacity = Math.random() * 0.3 + 0.1;
+            document.body.appendChild(emoji);
+            setTimeout(() => emoji.remove(), 5000);
+        }
+        setInterval(createEmoji, 700);
+    </script>
+</body>
+</html>

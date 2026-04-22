@@ -1,0 +1,255 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Axadio Chess | Welcome</title>
+    <link rel="shortcut icon" type="image/png" href="{% static 'images/logo.png' %}?v=1">
+    <style>
+        :root {
+            --bg: #111827;
+            --text: #f9fafb;
+            --muted: #94a3b8;
+            --line: #334155;
+            --card: #1f2937;
+            --block-bg: #111827;
+            --accent: #3b82f6;
+        }
+
+        body.light-mode {
+            --bg: #f3f4f6;
+            --text: #0f172a;
+            --muted: #475569;
+            --line: #cbd5e1;
+            --card: #e5e7eb;
+            --block-bg: #ffffff;
+            --accent: #2563eb;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            background: radial-gradient(circle at top, #1f2937, var(--bg));
+            color: var(--text);
+            font-family: "Segoe UI", sans-serif;
+            padding: 18px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 420px;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 22px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+            text-align: center;
+        }
+
+        .logo-box {
+            background: #fff;
+            display: inline-block;
+            padding: 8px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            border: 1px solid var(--line);
+        }
+
+        .main-logo { width: 72px; mix-blend-mode: multiply; }
+
+        h1 { margin: 8px 0 12px; font-size: 1.5rem; }
+
+        input {
+            width: 100%;
+            padding: 11px 12px;
+            margin: 8px 0;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            background: var(--block-bg);
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: var(--block-bg);
+            color: var(--text);
+            font-size: 0.95rem;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .btn:hover {
+            border-color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        .auth-toggle {
+            margin-top: 12px;
+            font-size: 0.88rem;
+            color: var(--muted);
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .logout-link {
+            color: var(--muted);
+            font-size: 0.9rem;
+            text-decoration: none;
+            margin-top: 6px;
+            display: inline-block;
+        }
+
+        .theme-row {
+            margin-top: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            color: var(--muted);
+            font-weight: 700;
+            font-size: 0.88rem;
+        }
+
+        .theme-switch {
+            position: relative;
+            width: 46px;
+            height: 26px;
+            display: inline-block;
+        }
+
+        .theme-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            inset: 0;
+            border-radius: 999px;
+            background: #475569;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+
+        .slider::before {
+            content: "";
+            position: absolute;
+            left: 3px;
+            top: 3px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #fff;
+            transition: 0.2s;
+        }
+
+        .theme-switch input:checked + .slider {
+            background: #22c55e;
+        }
+
+        .theme-switch input:checked + .slider::before {
+            transform: translateX(20px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo-box">
+            <img src="{% static 'images/logo.png' %}" class="main-logo" alt="Logo">
+        </div>
+
+        {% if user.is_authenticated %}
+            <h1>Salom, {{ user.username }}!</h1>
+            <div class="btn-group">
+                <a href="{% url 'main_game' %}" class="btn">Lobbyga o'tish</a>
+                <a href="{% url 'donate' %}" class="btn">Muzqaymoq haqqi 🍦</a>
+                <a href="{% url 'logout' %}" class="logout-link">Tizimdan chiqish</a>
+            </div>
+        {% else %}
+            <div id="login-form">
+                <h1>Kirish</h1>
+                <form method="POST" action="{% url 'login' %}">
+                    {% csrf_token %}
+                    <input type="text" name="username" placeholder="Username" required>
+                    <input type="password" name="password" placeholder="Parol" required>
+                    <div class="btn-group">
+                        <button type="submit" class="btn">Kirish</button>
+                    </div>
+                </form>
+                <p class="auth-toggle" onclick="toggleAuth()">Hisob yaratish</p>
+            </div>
+
+            <div id="register-form" style="display: none;">
+                <h1>Ro'yxatdan o'tish</h1>
+                <form method="POST" action="{% url 'register' %}">
+                    {% csrf_token %}
+                    <input type="text" name="username" placeholder="Username" required>
+                    <input type="password" name="password" placeholder="Parol" required>
+                    <div class="btn-group">
+                        <button type="submit" class="btn">Ro'yxatdan o'tish</button>
+                    </div>
+                </form>
+                <p class="auth-toggle" onclick="toggleAuth()">Profilingiz bormi? Kirish</p>
+            </div>
+        {% endif %}
+
+        <div class="theme-row">
+            <span>Tungi rejim</span>
+            <label class="theme-switch" for="themeToggle">
+                <input type="checkbox" id="themeToggle">
+                <span class="slider"></span>
+            </label>
+        </div>
+    </div>
+
+    <script>
+        const themeToggle = document.getElementById("themeToggle");
+        const savedTheme = localStorage.getItem("theme");
+
+        function applyTheme(theme) {
+            const isDark = theme !== "light";
+            document.body.classList.toggle("light-mode", !isDark);
+            themeToggle.checked = isDark; // Tungi rejim ON = dark
+            localStorage.setItem("theme", isDark ? "dark" : "light");
+        }
+
+        applyTheme(savedTheme || "dark");
+
+        themeToggle.addEventListener("change", () => {
+            applyTheme(themeToggle.checked ? "dark" : "light");
+        });
+
+        function toggleAuth() {
+            const login = document.getElementById('login-form');
+            const register = document.getElementById('register-form');
+            if (login.style.display === 'none') {
+                login.style.display = 'block';
+                register.style.display = 'none';
+            } else {
+                login.style.display = 'none';
+                register.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>

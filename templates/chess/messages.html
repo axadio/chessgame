@@ -1,0 +1,138 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Axadio Chess | Xabarlar</title>
+    <style>
+        :root {
+            --bg: #111827;
+            --panel: #1f2937;
+            --text: #f9fafb;
+            --muted: #94a3b8;
+            --line: #334155;
+            --accent: #3b82f6;
+            --block-bg: #111827;
+            --surface: rgba(15, 23, 42, 0.25);
+        }
+
+        body.light-mode {
+            --bg: #f3f4f6;
+            --panel: #e5e7eb;
+            --text: #0f172a;
+            --muted: #475569;
+            --line: #cbd5e1;
+            --accent: #2563eb;
+            --block-bg: #ffffff;
+            --surface: rgba(255, 255, 255, 0.75);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(circle at top, #1f2937, var(--bg));
+            color: var(--text);
+            font-family: "Segoe UI", sans-serif;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .back-btn {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .back-btn:hover {
+            background: var(--surface);
+        }
+
+        .messages-list {
+            background: var(--panel);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .message-item {
+            border-bottom: 1px solid var(--line);
+            padding: 15px 0;
+        }
+
+        .message-item:last-child {
+            border-bottom: none;
+        }
+
+        .message-time {
+            color: var(--muted);
+            font-size: 0.85rem;
+            margin-bottom: 5px;
+        }
+
+        .message-text {
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        .no-messages {
+            text-align: center;
+            color: var(--muted);
+            padding: 40px 20px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💬 Xabarlar</h1>
+            <a href="{% url 'main_game' %}" class="back-btn">← Orqaga</a>
+        </div>
+
+        <div class="messages-list">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="message-item">
+                        <div class="message-time">{{ message.time|date:"d.m.Y H:i" }}</div>
+                        <div class="message-text">{{ message.text }}</div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="no-messages">
+                    <p>Hozircha xabarlar yo'q.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        // Theme
+        const savedTheme = localStorage.getItem("theme") || "dark";
+        if (savedTheme === "light") {
+            document.body.classList.add("light-mode");
+        }
+    </script>
+</body>
+</html>
