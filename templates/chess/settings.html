@@ -152,7 +152,42 @@
             box-shadow: 0 0 20px rgba(59, 130, 246, 0.2);
         }
 
-        @media (max-width: 500px) { .language-options { flex-direction: column; } }
+        /* Themes */
+        .theme-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; }
+        .theme-item { 
+            cursor: pointer; text-align: center; font-size: 0.75rem; color: var(--muted); 
+            border: 2px solid transparent; border-radius: 12px; padding: 5px;
+        }
+        .theme-item.selected { border-color: var(--accent); color: #fff; background: rgba(59, 130, 246, 0.1); }
+        .theme-preview { width: 100%; aspect-ratio: 1; border-radius: 8px; margin-bottom: 5px; border: 1px solid rgba(255,255,255,0.1); }
+        
+        .classic { background: linear-gradient(135deg, #f0d9b5 50%, #b58863 50%); }
+        .ocean { background: linear-gradient(135deg, #dee3e6 50%, #8ca2ad 50%); }
+        .forest { background: linear-gradient(135deg, #ebecd0 50%, #779556 50%); }
+        .wood { background: linear-gradient(135deg, #d2b48c 50%, #8b4513 50%); }
+
+        /* Switch Toggle */
+        .toggle-group { display: flex; justify-content: space-between; align-items: center; }
+        .switch { position: relative; width: 44px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { 
+            position: absolute; cursor: pointer; inset: 0; background: var(--line); 
+            transition: .3s; border-radius: 34px; 
+        }
+        .slider:before { 
+            position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; 
+            background: white; transition: .3s; border-radius: 50%; 
+        }
+        input:checked + .slider { background: var(--accent); }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        .secondary-btn {
+            background: var(--surface); color: var(--muted); border: 1px solid var(--line);
+            border-radius: 10px; cursor: pointer; transition: 0.2s;
+        }
+        .secondary-btn:hover { border-color: var(--accent); color: #fff; }
+
+        @media (max-width: 500px) { .language-options { flex-direction: column; } .theme-grid { grid-template-columns: 1fr 1fr; } }
     </style>
 </head>
 <body>
@@ -189,15 +224,67 @@
             </div>
 
             <div class="settings-section">
+                <div class="section-title">🌓 {% if current_language == 'uz' %}Interfeys uslubi{% elif current_language == 'en' %}UI Style{% else %}Стиль интерфейса{% endif %}</div>
+                <div class="language-options">
+                    <div class="language-option {% if user.ui_mode == 'dark' %}selected{% endif %}" data-mode="dark">🌙 Dark</div>
+                    <div class="language-option {% if user.ui_mode == 'light' %}selected{% endif %}" data-mode="light">☀️ Light</div>
+                </div>
+                <input type="hidden" name="ui_mode" id="ui-mode-input" value="{{ user.ui_mode }}">
+            </div>
+
+            <div class="settings-section">
+                <div class="section-title">🎨 {% if current_language == 'uz' %}O'yin Ko'rinishi{% elif current_language == 'en' %}Game Appearance{% else %}Вид игры{% endif %}</div>
+                <div class="form-group">
+                    <label class="form-label">{% if current_language == 'uz' %}Taxta mavzusi{% elif current_language == 'en' %}Board Theme{% else %}Тема доски{% endif %}</label>
+                    <div class="theme-grid">
+                        <div class="theme-item {% if user.board_theme == 'classic' %}selected{% endif %}" data-theme="classic">
+                            <div class="theme-preview classic"></div>
+                            <span>Classic</span>
+                        </div>
+                        <div class="theme-item {% if user.board_theme == 'ocean' %}selected{% endif %}" data-theme="ocean">
+                            <div class="theme-preview ocean"></div>
+                            <span>Ocean</span>
+                        </div>
+                        <div class="theme-item {% if user.board_theme == 'forest' %}selected{% endif %}" data-theme="forest">
+                            <div class="theme-preview forest"></div>
+                            <span>Forest</span>
+                        </div>
+                        <div class="theme-item {% if user.board_theme == 'wood' %}selected{% endif %}" data-theme="wood">
+                            <div class="theme-preview wood"></div>
+                            <span>Wood</span>
+                        </div>
+                    </div>
+                    <input type="hidden" name="board_theme" id="board-theme-input" value="{{ user.board_theme }}">
+                </div>
+
+                <div class="form-group toggle-group">
+                    <span>🔊 {% if current_language == 'uz' %}Ovozli effektlar{% elif current_language == 'en' %}Sound Effects{% else %}Звуки{% endif %}</span>
+                    <label class="switch">
+                        <input type="checkbox" name="sound_enabled" {% if user.sound_enabled %}checked{% endif %}>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                
+                <div class="form-group toggle-group">
+                    <span>🔔 {% if current_language == 'uz' %}Push bildirishnomalar{% elif current_language == 'en' %}Push Notifications{% else %}Уведомления{% endif %}</span>
+                    <label class="switch">
+                        <input type="checkbox" name="notifications_enabled" {% if user.notifications_enabled %}checked{% endif %}>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <button type="button" id="request-push" class="secondary-btn" style="width:100%; margin-top:10px; font-size:0.8rem; padding:8px;">Bildirishnomalarga ruxsat berish</button>
+            </div>
+
+            <div class="settings-section">
                 <div class="section-title">🔒 {% if current_language == 'uz' %}Xavfsizlik{% elif current_language == 'en' %}Security{% else %}Безопасность{% endif %}</div>
                 <div class="form-group">
-                    <input type="password" name="old_password" class="form-input" placeholder="{% if current_language == 'uz' %}Eski parol{% elif current_language == 'en' %}Old Password{% else %}Старый пароль{% endif %}" required>
+                    <input type="password" name="old_password" class="form-input" placeholder="{% if current_language == 'uz' %}Eski parol{% elif current_language == 'en' %}Old Password{% else %}Старый parol{% endif %}">
                 </div>
                 <div class="form-group">
-                    <input type="password" name="new_password" class="form-input" placeholder="{% if current_language == 'uz' %}Yangi parol{% elif current_language == 'en' %}New Password{% else %}Новый пароль{% endif %}" required>
+                    <input type="password" name="new_password" class="form-input" placeholder="{% if current_language == 'uz' %}Yangi parol{% elif current_language == 'en' %}New Password{% else %}Yangi parol{% endif %}">
                 </div>
                 <div class="form-group">
-                    <input type="password" name="confirm_password" class="form-input" placeholder="{% if current_language == 'uz' %}Tasdiqlang{% elif current_language == 'en' %}Confirm{% else %}Подтвердите{% endif %}" required>
+                    <input type="password" name="confirm_password" class="form-input" placeholder="{% if current_language == 'uz' %}Tasdiqlang{% elif current_language == 'en' %}Confirm{% else %}Tasdiqlang{% endif %}">
                 </div>
             </div>
 
@@ -214,7 +301,7 @@
         });
 
         // Language selection
-        const languageOptions = document.querySelectorAll('.language-option');
+        const languageOptions = document.querySelectorAll('.language-option[data-lang]');
         const languageInput = document.getElementById('language-input');
         languageOptions.forEach(option => {
             option.addEventListener('click', () => {
@@ -222,6 +309,46 @@
                 option.classList.add('selected');
                 languageInput.value = option.dataset.lang;
             });
+        });
+
+        // UI Mode selection
+        const uiModeOptions = document.querySelectorAll('.language-option[data-mode]');
+        const uiModeInput = document.getElementById('ui-mode-input');
+        uiModeOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                uiModeOptions.forEach(opt => opt.classList.remove('selected'));
+                option.classList.add('selected');
+                uiModeInput.value = option.dataset.mode;
+                localStorage.setItem('ui_mode', option.dataset.mode);
+                document.body.className = option.dataset.mode + '-mode';
+            });
+        });
+
+        // Theme selection
+        const themeItems = document.querySelectorAll('.theme-item');
+        const themeInput = document.getElementById('board-theme-input');
+        themeItems.forEach(item => {
+            item.addEventListener('click', () => {
+                themeItems.forEach(i => i.classList.remove('selected'));
+                item.classList.add('selected');
+                themeInput.value = item.dataset.theme;
+                localStorage.setItem('board_theme', item.dataset.theme);
+            });
+        });
+
+        // Push Notification Request
+        document.getElementById('request-push').addEventListener('click', () => {
+            if (!("Notification" in window)) {
+                alert("Brauzeringiz bildirishnomalarni qo'llab-quvvatlamaydi.");
+            } else if (Notification.permission === "granted") {
+                alert("Bildirishnomalar allaqachon yoqilgan.");
+            } else {
+                Notification.requestPermission().then(permission => {
+                    if (permission === "granted") {
+                        alert("Rahmat! Endi sizga muhim xabarlar kelib turadi.");
+                    }
+                });
+            }
         });
 
         // Emoji Yomg'iri (Sozlamalar uchun tinchroq emojilar)

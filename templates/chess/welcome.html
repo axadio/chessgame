@@ -201,10 +201,14 @@
 
             <div id="register-form" style="display: none;">
                 <h1>Ro'yxatdan o'tish</h1>
-                <form method="POST" action="{% url 'register' %}">
+                <form method="POST" action="{% url 'register' %}" enctype="multipart/form-data">
                     {% csrf_token %}
                     <input type="text" name="username" placeholder="Username" required>
                     <input type="password" name="password" placeholder="Parol" required>
+                    <div style="text-align: left; margin: 10px 0 5px; font-size: 0.85rem; color: var(--muted); font-weight: 600;">
+                        Profil rasmi (ixtiyoriy):
+                    </div>
+                    <input type="file" name="profile_photo" accept="image/*" style="font-size: 0.8rem; padding: 8px;">
                     <div class="btn-group">
                         <button type="submit" class="btn">Ro'yxatdan o'tish</button>
                     </div>

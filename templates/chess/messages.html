@@ -4,28 +4,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Axadio Chess | Xabarlar</title>
+    <title>Axadio Chess | Bildirishnomalar</title>
     <style>
         :root {
-            --bg: #111827;
-            --panel: #1f2937;
-            --text: #f9fafb;
-            --muted: #94a3b8;
+            --bg: #0f172a;
+            --panel: rgba(15, 23, 42, 0.85);
+            --panel-soft: #1e293b;
             --line: #334155;
+            --text: #f8fafc;
+            --muted: #94a3b8;
             --accent: #3b82f6;
-            --block-bg: #111827;
-            --surface: rgba(15, 23, 42, 0.25);
-        }
-
-        body.light-mode {
-            --bg: #f3f4f6;
-            --panel: #e5e7eb;
-            --text: #0f172a;
-            --muted: #475569;
-            --line: #cbd5e1;
-            --accent: #2563eb;
-            --block-bg: #ffffff;
-            --surface: rgba(255, 255, 255, 0.75);
+            --good: #22c55e;
+            --bad: #ef4444;
         }
 
         * { box-sizing: border-box; }
@@ -33,90 +23,115 @@
         body {
             margin: 0;
             min-height: 100vh;
-            background: radial-gradient(circle at top, #1f2937, var(--bg));
+            background: radial-gradient(circle at top, #1e293b, var(--bg));
             color: var(--text);
             font-family: "Segoe UI", sans-serif;
-            padding: 20px;
+            padding: 24px;
         }
 
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-        }
-
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 30px;
-        }
+        .container { max-width: 800px; margin: 0 auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 24px; }
+        .header h1 { margin: 0; font-size: 2rem; }
+        .header p { margin: 6px 0 0; color: var(--muted); }
 
         .back-btn {
-            color: var(--accent);
+            color: var(--text);
             text-decoration: none;
-            font-weight: 500;
-            padding: 8px 16px;
-            border-radius: 8px;
-            transition: all 0.2s;
+            font-weight: 600;
+            padding: 10px 16px;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+            background: rgba(15, 23, 42, 0.5);
+            transition: 0.2s;
         }
-
-        .back-btn:hover {
-            background: var(--surface);
-        }
+        .back-btn:hover { background: var(--panel-soft); }
 
         .messages-list {
             background: var(--panel);
-            border-radius: 12px;
+            border-radius: 16px;
             padding: 20px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--line);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            backdrop-filter: blur(10px);
         }
 
         .message-item {
             border-bottom: 1px solid var(--line);
-            padding: 15px 0;
+            padding: 16px 0;
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+        }
+        .message-item:last-child { border-bottom: none; }
+
+        .msg-icon {
+            width: 48px; height: 48px; border-radius: 12px;
+            background: rgba(59, 130, 246, 0.2); color: var(--accent);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; flex-shrink: 0;
         }
 
-        .message-item:last-child {
-            border-bottom: none;
-        }
+        .msg-content { flex: 1; }
+        .message-time { color: var(--muted); font-size: 0.85rem; margin-bottom: 6px; }
+        .message-text { color: var(--text); line-height: 1.6; font-size: 1.05rem; }
+        .message-sender { font-weight: bold; color: #fff; margin-bottom: 4px; }
 
-        .message-time {
-            color: var(--muted);
-            font-size: 0.85rem;
-            margin-bottom: 5px;
+        .actions { margin-top: 12px; display: flex; gap: 10px; }
+        .btn {
+            border: none; padding: 8px 16px; border-radius: 8px;
+            font-weight: bold; cursor: pointer; color: white; transition: 0.2s;
         }
-
-        .message-text {
-            color: var(--text);
-            line-height: 1.5;
-        }
+        .btn-accept { background: var(--good); }
+        .btn-accept:hover { background: #16a34a; }
+        .btn-decline { background: transparent; border: 1px solid var(--line); color: var(--text); }
+        .btn-decline:hover { background: rgba(239, 68, 68, 0.2); color: var(--bad); border-color: rgba(239, 68, 68, 0.5); }
 
         .no-messages {
             text-align: center;
             color: var(--muted);
             padding: 40px 20px;
+            font-size: 1.1rem;
         }
 
-        @media (max-width: 768px) {
-            .container {
-                padding: 10px;
-            }
+        .toast-container { position: fixed; bottom: 24px; right: 24px; display: flex; flex-direction: column; gap: 10px; z-index: 1000; }
+        .toast {
+            background: var(--panel-soft); border: 1px solid var(--line); color: var(--text);
+            padding: 14px 20px; border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.5);
         }
     </style>
 </head>
 <body>
     <div class="container">
+        {% csrf_token %}
         <div class="header">
-            <h1>💬 Xabarlar</h1>
-            <a href="{% url 'main_game' %}" class="back-btn">← Orqaga</a>
+            <div>
+                <h1>🔔 Bildirishnomalar</h1>
+                <p>Tizim xabarlari va do'stlik so'rovlari.</p>
+            </div>
+            <a href="{% url 'main_game' %}" class="back-btn">Orqaga</a>
         </div>
 
         <div class="messages-list">
             {% if messages %}
                 {% for message in messages %}
-                    <div class="message-item">
-                        <div class="message-time">{{ message.time|date:"d.m.Y H:i" }}</div>
-                        <div class="message-text">{{ message.text }}</div>
+                    <div class="message-item" id="msg-{{ message.id }}">
+                        <div class="msg-icon">
+                            {% if message.is_friend_request %}👥{% else %}💬{% endif %}
+                        </div>
+                        <div class="msg-content">
+                            <div class="message-time">{{ message.time|date:"d.m.Y H:i" }}</div>
+                            {% if message.sender %}
+                                <div class="message-sender">{{ message.sender.username }}</div>
+                            {% endif %}
+                            <div class="message-text">{{ message.text }}</div>
+
+                            {% if message.is_friend_request %}
+                                <div class="actions">
+                                    <button class="btn btn-accept" onclick="respondRequest({{ message.id }}, 'accept')">Qabul qilish</button>
+                                    <button class="btn btn-decline" onclick="respondRequest({{ message.id }}, 'decline')">Rad etish</button>
+                                </div>
+                            {% endif %}
+                        </div>
                     </div>
                 {% endfor %}
             {% else %}
@@ -127,11 +142,39 @@
         </div>
     </div>
 
+    <div class="toast-container" id="toastContainer"></div>
+
     <script>
-        // Theme
-        const savedTheme = localStorage.getItem("theme") || "dark";
-        if (savedTheme === "light") {
-            document.body.classList.add("light-mode");
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        
+        function showToast(msg) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = msg;
+            document.getElementById('toastContainer').appendChild(toast);
+            setTimeout(() => toast.remove(), 4000);
+        }
+
+        async function respondRequest(messageId, action) {
+            try {
+                const response = await fetch(`/game/multiplayer/friend-request/${messageId}/respond/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+                    body: JSON.stringify({ action })
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || 'Xatolik yuz berdi');
+                
+                document.getElementById(`msg-${messageId}`).remove();
+                showToast(action === 'accept' ? 'Do\\'stlik so\\'rovi qabul qilindi!' : 'So\\'rov rad etildi.');
+                
+                // If list is empty now
+                if (document.querySelectorAll('.message-item').length === 0) {
+                    document.querySelector('.messages-list').innerHTML = '<div class="no-messages"><p>Hozircha xabarlar yo\\'q.</p></div>';
+                }
+            } catch (err) {
+                showToast(err.message);
+            }
         }
     </script>
 </body>

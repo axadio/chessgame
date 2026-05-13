@@ -4,32 +4,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Axadio Chess | Multiplayer</title>
+    <title>Axadio Chess | O'ynash</title>
     <style>
         :root {
-            --bg: #111827;
-            --panel: #1f2937;
-            --text: #f9fafb;
-            --muted: #94a3b8;
+            --bg: #0f172a;
+            --panel: rgba(15, 23, 42, 0.78);
+            --panel-soft: #0b1120;
             --line: #334155;
+            --text: #f8fafc;
+            --muted: #94a3b8;
             --accent: #3b82f6;
-            --block-bg: #1f2937;
-            --surface: rgba(15, 23, 42, 0.25);
-            --light-square: #f0d9b5;
-            --dark-square: #b58863;
-        }
-
-        body.light-mode {
-            --bg: #f3f4f6;
-            --panel: #e5e7eb;
-            --text: #0f172a;
-            --muted: #475569;
-            --line: #cbd5e1;
-            --accent: #2563eb;
-            --block-bg: #ffffff;
-            --surface: rgba(255, 255, 255, 0.85);
-            --light-square: #f0d9b5;
-            --dark-square: #b58863;
+            --good: #22c55e;
+            --warn: #f59e0b;
+            --bad: #ef4444;
         }
 
         * { box-sizing: border-box; }
@@ -37,14 +24,14 @@
         body {
             margin: 0;
             min-height: 100vh;
-            background: radial-gradient(circle at top, #1f2937, var(--bg));
+            background: radial-gradient(circle at top, #1e293b, var(--bg));
             color: var(--text);
             font-family: "Segoe UI", sans-serif;
-            padding: 20px;
+            padding: 24px;
         }
 
         .container {
-            max-width: 800px;
+            max-width: 960px;
             margin: 0 auto;
         }
 
@@ -52,362 +39,287 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 30px;
+            gap: 20px;
+            margin-bottom: 24px;
         }
 
         .header h1 {
             margin: 0;
-            font-size: 1.8rem;
+            font-size: 2rem;
         }
 
-        .back-btn {
-            background: var(--block-bg);
-            border: 1px solid var(--line);
-            color: var(--text);
-            padding: 10px 20px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 600;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .account-panel {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            background: var(--block-bg);
-            border: 1px solid var(--line);
-            border-radius: 12px;
-            padding: 12px 16px;
-        }
-
-        .avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            color: white;
-        }
-
-        .account-meta {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .account-name {
-            font-weight: 600;
-            font-size: 0.9rem;
-        }
-
-        .account-status {
-            font-size: 0.8rem;
+        .header p {
+            margin: 6px 0 0;
             color: var(--muted);
         }
 
-        .multiplayer-section {
-            background: var(--block-bg);
+        .back-btn {
+            text-decoration: none;
+            color: var(--text);
             border: 1px solid var(--line);
-            border-radius: 12px;
-            padding: 30px;
-            text-align: center;
+            background: rgba(15, 23, 42, 0.7);
+            padding: 10px 16px;
+            border-radius: 10px;
         }
 
-        .rating-display {
-            font-size: 2rem;
-            font-weight: bold;
-            color: #22c55e;
-            margin-bottom: 10px;
+        .hero {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            padding: 22px;
+            margin-bottom: 20px;
         }
 
-        .matchmaking-btn {
-            background: var(--accent);
-            color: white;
-            border: none;
-            padding: 15px 30px;
-            border-radius: 8px;
-            font-size: 1.1rem;
-            font-weight: 600;
-            cursor: pointer;
-            margin: 20px 0;
-            transition: all 0.2s;
-        }
-
-        .matchmaking-btn:hover {
-            background: #2563eb;
-            transform: translateY(-2px);
-        }
-
-        .matchmaking-btn:disabled {
-            background: var(--muted);
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .status-message {
-            margin: 20px 0;
-            padding: 15px;
-            border-radius: 8px;
-            font-weight: 500;
-        }
-
-        .status-message.searching {
-            background: rgba(59, 130, 246, 0.1);
-            border: 1px solid rgba(59, 130, 246, 0.3);
-            color: #3b82f6;
-        }
-
-        .status-message.found {
-            background: rgba(34, 197, 94, 0.1);
-            border: 1px solid rgba(34, 197, 94, 0.3);
-            color: #22c55e;
-        }
-
-        .status-message.error {
-            background: rgba(239, 68, 68, 0.1);
-            border: 1px solid rgba(239, 68, 68, 0.3);
-            color: #ef4444;
-        }
-
-        .opponent-info {
-            display: none;
-            margin-top: 20px;
-            padding: 20px;
-            background: var(--surface);
-            border-radius: 8px;
-        }
-
-        .opponent-panel {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
             gap: 20px;
         }
 
-        .player-card {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            flex: 1;
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 20px;
         }
 
-        .vs-text {
-            font-size: 1.5rem;
-            font-weight: bold;
-            color: var(--accent);
+        .card h2 {
+            margin: 0 0 8px;
         }
 
-        .start-game-btn {
-            background: #22c55e;
-            color: white;
-            border: none;
-            padding: 12px 24px;
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: pointer;
-            margin-top: 20px;
+        .card p {
+            margin: 0 0 16px;
+            color: var(--muted);
         }
 
-        .start-game-btn:hover {
-            background: #16a34a;
-        }
-
-        .ai-assistant-toggle {
-            display: flex;
-            align-items: center;
+        .time-options {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
             gap: 10px;
-            margin-top: 20px;
-            padding: 15px;
-            background: var(--surface);
-            border-radius: 8px;
+            margin-bottom: 16px;
         }
 
-        .toggle-switch {
-            position: relative;
-            width: 50px;
-            height: 24px;
-            background: var(--line);
+        .time-btn {
+            border: 1px solid var(--line);
+            background: #1e293b;
+            color: var(--text);
             border-radius: 12px;
+            padding: 12px 10px;
             cursor: pointer;
-            transition: background 0.3s;
+            font-weight: 700;
         }
 
-        .toggle-switch.active {
+        .time-btn.active {
             background: var(--accent);
+            border-color: var(--accent);
         }
 
-        .toggle-switch::after {
-            content: '';
-            position: absolute;
-            top: 2px;
-            left: 2px;
-            width: 20px;
-            height: 20px;
-            background: white;
-            border-radius: 50%;
-            transition: transform 0.3s;
+        .row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
         }
 
-        .toggle-switch.active::after {
-            transform: translateX(26px);
+        button, a {
+            font: inherit;
+        }
+
+        .primary-btn, .secondary-btn, .danger-btn, .action-link {
+            border: none;
+            border-radius: 12px;
+            padding: 12px 16px;
+            cursor: pointer;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .primary-btn {
+            background: var(--accent);
+            color: white;
+        }
+
+        .secondary-btn, .action-link {
+            background: #1d4ed8;
+            color: white;
+        }
+
+        .danger-btn {
+            background: var(--bad);
+            color: white;
+        }
+
+        .action-link.alt {
+            background: transparent;
+            border: 1px solid var(--line);
+            color: var(--text);
+        }
+
+        .status-box {
+            background: var(--panel-soft);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-top: 14px;
+            color: var(--muted);
+        }
+
+        .status-box.good { color: #bbf7d0; border-color: rgba(34, 197, 94, 0.35); }
+        .status-box.warn { color: #fde68a; border-color: rgba(245, 158, 11, 0.35); }
+
+        .quick-links {
+            display: grid;
+            gap: 12px;
+        }
+
+        .quick-links .action-link {
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        @media (max-width: 900px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .time-options {
+                grid-template-columns: repeat(3, 1fr);
+            }
         }
     </style>
 </head>
 <body>
     <div class="container">
         {% csrf_token %}
-        
         <div class="header">
-            <h1>⚔️ Multiplayer</h1>
-            <div class="account-panel">
-                <div class="avatar" style="background: {{ avatar_color }};">
-                    {% if avatar_url %}
-                        <img src="{{ avatar_url }}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;border-radius:8px;">
-                    {% else %}
-                        {{ user.username|slice:":1"|upper }}
-                    {% endif %}
-                </div>
-                <div class="account-meta">
-                    <span class="account-name">{{ user.username }} ({{ user_rating }})</span>
-                    <span class="account-status">Multiplayer izlanmoqda</span>
-                </div>
+            <div>
+                <h1>🎮 O'ynash</h1>
+                <p>Raqib topish shu yerda. Do'st bilan o'ynash va xabar yuborish esa alohida `Do'stlar` bo'limida.</p>
             </div>
-            <a class="back-btn" href="{% url 'main_game' %}">← Orqaga</a>
+            <a class="back-btn" href="{% url 'main_game' %}">Orqaga</a>
         </div>
 
-        <div class="multiplayer-section">
-            <div class="rating-display">
-                Reyting: {{ user_rating }}
-            </div>
-            
-            <p>Sizning reytngingizga mos raqib topamiz (±300 ball)</p>
-            
-            <button id="matchmakingBtn" class="matchmaking-btn">
-                🎯 Raqib izlash
-            </button>
-            
-            <div id="statusMessage" class="status-message" style="display: none;"></div>
-            
-            <div id="opponentInfo" class="opponent-info">
-                <div class="opponent-panel">
-                    <div class="player-card">
-                        <div class="avatar" style="background: {{ avatar_color }}; width: 50px; height: 50px;">
-                            {% if avatar_url %}
-                                <img src="{{ avatar_url }}" alt="Your Avatar" style="width:100%;height:100%;object-fit:cover;border-radius:8px;">
-                            {% else %}
-                                {{ user.username|slice:":1"|upper }}
-                            {% endif %}
-                        </div>
-                        <div>
-                            <div style="font-weight: 600;">{{ user.username }}</div>
-                            <div style="color: var(--muted); font-size: 0.9rem;">{{ user_rating }}</div>
-                        </div>
+        <div class="hero">
+            <div class="hero-grid">
+                <div class="card" style="padding:0; background:transparent; border:none;">
+                    <h2>Ochiq Matchmaking</h2>
+                    <p>1, 3, 5, 10 yoki cheksiz vaqt tanlang. Shu vaqtni tanlagan va reytingi yaqin o'yinchi topilsa o'yin darhol boshlanadi.</p>
+
+                    <div class="time-options" id="publicTimeOptions">
+                        {% for option in time_options %}
+                            <button class="time-btn{% if option.value == 300 %} active{% endif %}" type="button" data-value="{{ option.value }}">{{ option.label }}</button>
+                        {% endfor %}
                     </div>
-                    
-                    <div class="vs-text">VS</div>
-                    
-                    <div class="player-card">
-                        <div class="avatar" id="opponentAvatar" style="width: 50px; height: 50px;"></div>
-                        <div>
-                            <div id="opponentName" style="font-weight: 600;">Raqib</div>
-                            <div id="opponentRating" style="color: var(--muted); font-size: 0.9rem;">...</div>
-                        </div>
+
+                    <div class="row">
+                        <button class="primary-btn" id="startMatchmakingBtn" type="button">Raqib izlash</button>
+                        <button class="danger-btn" id="cancelMatchmakingBtn" type="button">Bekor qilish</button>
                     </div>
+
+                    <div class="status-box" id="publicStatus">Hali izlash boshlanmadi.</div>
                 </div>
-                
-                <button id="startGameBtn" class="start-game-btn">O'yinni boshlash</button>
-            </div>
-            
-            <div class="ai-assistant-toggle">
-                <div class="toggle-switch" id="aiToggle"></div>
-                <div>
-                    <div style="font-weight: 600;">AI Yordamchi</div>
-                    <div style="color: var(--muted); font-size: 0.9rem;">O'yin davomida AI maslahatlari</div>
+
+                <div class="quick-links">
+                    <div class="card">
+                        <h2>Do'stlar</h2>
+                        <p>Do'st qo'shing, xabar yuboring yoki o'yinga taklif qiling.</p>
+                        <a class="action-link" href="{% url 'friends' %}"><span>👥 Do'stlar bo'limi</span><span>→</span></a>
+                    </div>
+
+                    <div class="card">
+                        <h2>AI bilan</h2>
+                        <p>Agar tezroq partiya xohlasangiz, AI bilan darhol boshlashingiz mumkin.</p>
+                        <a class="action-link alt" href="{% url 'play_with_ai' %}"><span>🤖 Play With AI</span><span>→</span></a>
+                    </div>
+
+                    <div class="card">
+                        <h2>Xabarlar</h2>
+                        <p>Do'stlaringiz yuborgan xabarlar va takliflar shu yerda ko'rinadi.</p>
+                        <a class="action-link alt" href="{% url 'messages' %}"><span>💬 Xabarlar</span><span>→</span></a>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
     <script>
-        let matchmakingInterval = null;
-        let aiAssistantEnabled = false;
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        let selectedPublicTime = 300;
+        let statusInterval = null;
 
-        document.getElementById('matchmakingBtn').addEventListener('click', startMatchmaking);
-        document.getElementById('startGameBtn').addEventListener('click', startGame);
-        document.getElementById('aiToggle').addEventListener('click', toggleAIAssistant);
+        document.querySelectorAll('#publicTimeOptions .time-btn').forEach((button) => {
+            button.addEventListener('click', () => {
+                document.querySelectorAll('#publicTimeOptions .time-btn').forEach((item) => item.classList.remove('active'));
+                button.classList.add('active');
+                selectedPublicTime = parseInt(button.dataset.value, 10);
+            });
+        });
 
-        function startMatchmaking() {
-            const btn = document.getElementById('matchmakingBtn');
-            const statusMsg = document.getElementById('statusMessage');
-            
-            btn.disabled = true;
-            btn.textContent = '🔍 Izlanmoqda...';
-            
-            statusMsg.style.display = 'block';
-            statusMsg.className = 'status-message searching';
-            statusMsg.textContent = 'Raqib izlanmoqda... Bu bir necha soniya davom etishi mumkin.';
-            
-            // Simulate matchmaking (in real implementation, this would poll server)
-            matchmakingInterval = setInterval(() => {
-                // Random chance to find opponent
-                if (Math.random() < 0.3) { // 30% chance each second
-                    clearInterval(matchmakingInterval);
-                    foundOpponent();
+        async function postJson(url, payload = {}) {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
+                body: JSON.stringify(payload)
+            });
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.error || 'Xatolik yuz berdi');
+            }
+            return data;
+        }
+
+        function setStatus(text, tone = '') {
+            const el = document.getElementById('publicStatus');
+            el.textContent = text;
+            el.className = `status-box${tone ? ' ' + tone : ''}`;
+        }
+
+        document.getElementById('startMatchmakingBtn').addEventListener('click', async () => {
+            try {
+                const data = await postJson('{% url "matchmaking_join" %}', { time_control: selectedPublicTime });
+                if (data.matched && data.game_id) {
+                    window.location.href = `/game/multiplayer/${data.game_id}/`;
+                    return;
                 }
-            }, 1000);
-        }
+                setStatus("Raqib izlanmoqda. Mos foydalanuvchi topilsa o'yin ochiladi.", 'good');
+            } catch (error) {
+                setStatus(error.message, 'warn');
+            }
+        });
 
-        function foundOpponent() {
-            const statusMsg = document.getElementById('statusMessage');
-            const opponentInfo = document.getElementById('opponentInfo');
-            
-            statusMsg.className = 'status-message found';
-            statusMsg.textContent = 'Raqib topildi! O\'yin tayyor.';
-            
-            // Simulate opponent data
-            const opponents = [
-                { name: 'ChessMaster', rating: {{ user_rating|add:50 }}, color: '#ff6b6b' },
-                { name: 'KnightRider', rating: {{ user_rating|add:-25 }}, color: '#4ecdc4' },
-                { name: 'QueenSlayer', rating: {{ user_rating|add:75 }}, color: '#45b7d1' },
-                { name: 'PawnStorm', rating: {{ user_rating|add:-10 }}, color: '#96ceb4' }
-            ];
-            
-            const opponent = opponents[Math.floor(Math.random() * opponents.length)];
-            
-            document.getElementById('opponentName').textContent = opponent.name;
-            document.getElementById('opponentRating').textContent = opponent.rating;
-            document.getElementById('opponentAvatar').style.background = opponent.color;
-            document.getElementById('opponentAvatar').textContent = opponent.name.slice(0, 1).toUpperCase();
-            
-            opponentInfo.style.display = 'block';
-        }
+        document.getElementById('cancelMatchmakingBtn').addEventListener('click', async () => {
+            try {
+                await postJson('{% url "matchmaking_cancel" %}');
+                setStatus('Izlash bekor qilindi.');
+            } catch (error) {
+                setStatus(error.message, 'warn');
+            }
+        });
 
-        function startGame() {
-            // In real implementation, this would redirect to game page with opponent
-            alert('O\'yin boshlanadi! (Bu funksiya hali amalga oshirilmagan)');
-        }
-
-        function toggleAIAssistant() {
-            const toggle = document.getElementById('aiToggle');
-            aiAssistantEnabled = !aiAssistantEnabled;
-            
-            if (aiAssistantEnabled) {
-                toggle.classList.add('active');
-            } else {
-                toggle.classList.remove('active');
+        async function pollStatus() {
+            try {
+                const response = await fetch('{% url "matchmaking_status" %}');
+                const data = await response.json();
+                if (data.matched_game_id) {
+                    window.location.href = `/game/multiplayer/${data.matched_game_id}/`;
+                    return;
+                }
+                if (data.searching) {
+                    setStatus(`Izlash davom etmoqda. Vaqt: ${data.time_control || '-'} soniya.`, 'good');
+                }
+            } catch (error) {
+                console.error(error);
             }
         }
 
-        // Cleanup on page unload
+        statusInterval = setInterval(pollStatus, 2500);
         window.addEventListener('beforeunload', () => {
-            if (matchmakingInterval) {
-                clearInterval(matchmakingInterval);
-            }
+            if (statusInterval) clearInterval(statusInterval);
         });
     </script>
 </body>

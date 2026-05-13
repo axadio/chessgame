@@ -1,0 +1,366 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Axadio Chess | O'yin Tahlili</title>
+    <link rel="stylesheet" href="{% static 'vendor/chessboardjs/css/chessboard-1.0.0.min.css' %}">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --accent: #3b82f6;
+            --text: #f8fafc;
+            --best: #10b981;
+            --good: #3b82f6;
+            --inaccuracy: #f59e0b;
+            --mistake: #ef4444;
+            --blunder: #7f1d1d;
+        }
+
+        body.light-mode {
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --accent: #2563eb;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .wrapper {
+            display: grid;
+            grid-template-columns: minmax(500px, 600px) 400px;
+            gap: 24px;
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        .board-section {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        #myBoard {
+            width: 100%;
+            border-radius: 8px;
+            border: 4px solid #334155;
+        }
+
+        .analysis-panel {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            height: fit-content;
+            max-height: 90vh;
+        }
+
+        .move-history {
+            flex: 1;
+            overflow-y: auto;
+            background: rgba(0,0,0,0.15);
+            border-radius: 12px;
+            padding: 10px;
+            min-height: 300px;
+        }
+
+        .move-row {
+            display: grid;
+            grid-template-columns: 35px 1fr 1fr;
+            gap: 5px;
+            margin-bottom: 2px;
+        }
+
+        .move-cell {
+            padding: 6px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+
+        .move-cell:hover { background: rgba(255,255,255,0.05); }
+        .move-cell.active { background: var(--accent); color: white; }
+
+        .m-num { opacity: 0.5; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; }
+        
+        .q-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: transparent;
+        }
+
+        .eval-bar-container {
+            height: 24px;
+            background: #475569;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .eval-bar {
+            height: 100%;
+            background: #fff; /* White for positive, Black for negative background */
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 50%;
+        }
+
+        .eval-score {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 800;
+            line-height: 24px;
+            color: #000;
+            mix-blend-mode: difference;
+            filter: invert(1);
+        }
+
+        .engine-box {
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .engine-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.6; margin-bottom: 10px; }
+        .engine-move { font-size: 1.4rem; font-weight: 900; color: var(--accent); }
+
+        .nav-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .nav-btn {
+            padding: 14px; border: none; border-radius: 10px;
+            font-weight: bold; cursor: pointer; transition: 0.3s;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-prev { background: #334155; color: white; }
+        .btn-next { background: var(--accent); color: white; }
+        .nav-btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+        .nav-btn:active { transform: translateY(0); }
+
+        .quality-best { color: var(--best); }
+        .quality-good { color: var(--good); }
+        .quality-inaccuracy { color: var(--inaccuracy); }
+        .quality-mistake { color: var(--mistake); }
+        .quality-blunder { color: var(--blunder); }
+
+        .q-label {
+            font-size: 0.6rem;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            color: white;
+            display: none; /* Hidden until analyzed */
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .move-cell.analyzed .q-label {
+            display: inline-block;
+        }
+
+        .m-text { flex: 1; }
+
+        @media (max-width: 900px) {
+            .wrapper { grid-template-columns: 1fr; }
+            .analysis-panel { max-height: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <div class="board-section">
+            <h2 id="game-title" style="margin: 0 0 10px 0; font-weight: 800; letter-spacing: -0.5px;">O'yin Tahlili</h2>
+            <div id="myBoard"></div>
+            <div class="nav-btns">
+                <button class="nav-btn btn-prev" onclick="goToMove(currentMoveIndex - 1)">⬅️ Oldingi</button>
+                <button class="nav-btn btn-next" onclick="goToMove(currentMoveIndex + 1)">Keyingi ➡️</button>
+            </div>
+        </div>
+
+        <div class="analysis-panel">
+            <div class="eval-section">
+                <div class="engine-label">Engine Bahosi</div>
+                <div class="eval-bar-container">
+                    <div id="evalBar" class="eval-bar"></div>
+                    <div id="evalScore" class="eval-score">0.0</div>
+                </div>
+            </div>
+
+            <div class="engine-box">
+                <div class="engine-label">Stockfish Tavsiyasi</div>
+                <div id="bestMove" class="engine-move">-</div>
+            </div>
+
+            <div class="move-history" id="moveList">
+                <!-- Moves will be loaded here -->
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                <button onclick="window.location.href='{% url 'main_game' %}'" style="width: 100%; padding: 14px; border: none; border-radius: 10px; background: #ef4444; color: white; font-weight: bold; cursor: pointer;">🏠 Lobbyga qaytish</button>
+                <button onclick="window.location.reload()" style="width: 100%; padding: 10px; border: none; border-radius: 10px; background: transparent; color: var(--text); opacity: 0.5; font-size: 0.8rem; cursor: pointer;">🔄 Qayta yuklash</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script src="{% static 'vendor/chessboardjs/js/chessboard-1.0.0.min.js' %}"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+
+    <script>
+        let gameData = JSON.parse(localStorage.getItem('last_game_analysis') || '{}');
+        let moveHistory = gameData.fens || ['start'];
+        let movesText = gameData.moves || [];
+        let currentMoveIndex = moveHistory.length - 1;
+        let analysisCache = {};
+        let board = null;
+
+        async function init() {
+            board = Chessboard('myBoard', {
+                position: moveHistory[currentMoveIndex],
+                draggable: false,
+                pieceTheme: '{% static "vendor/chessboardjs/img/chesspieces/wikipedia/" %}{piece}.png'
+            });
+
+            renderMoveList();
+            
+            const mode = localStorage.getItem('ui_mode') || 'dark';
+            document.body.className = mode + '-mode';
+
+            // Background analysis
+            analyzeAllMoves();
+            goToMove(currentMoveIndex);
+        }
+
+        async function analyzeAllMoves() {
+            for (let i = 1; i < moveHistory.length; i++) {
+                try {
+                    await analyzeMove(i);
+                } catch(e) {
+                    console.warn("Analysis failed for move " + i, e);
+                }
+            }
+        }
+
+        function renderMoveList() {
+            let html = '';
+            for (let i = 0; i < movesText.length; i += 2) {
+                const moveNum = Math.floor(i / 2) + 1;
+                const whiteMove = movesText[i];
+                const blackMove = movesText[i+1] || '';
+                
+                html += `
+                    <div class="move-row">
+                        <div class="m-num">${moveNum}.</div>
+                        <div class="move-cell" id="move-${i+1}" onclick="goToMove(${i+1})">
+                            <span class="m-text">${whiteMove}</span>
+                            <div class="q-label" id="label-${i+1}"></div>
+                        </div>
+                        ${blackMove ? `
+                        <div class="move-cell" id="move-${i+2}" onclick="goToMove(${i+2})">
+                            <span class="m-text">${blackMove}</span>
+                            <div class="q-label" id="label-${i+2}"></div>
+                        </div>` : '<div></div>'}
+                    </div>
+                `;
+            }
+            $('#moveList').html(html);
+        }
+
+        async function analyzeMove(index) {
+            if (index === 0) return;
+            if (analysisCache[index]) {
+                updateUI(analysisCache[index], index);
+                return;
+            }
+
+            const fen = moveHistory[index];
+            const prevScore = index > 1 ? (analysisCache[index-1]?.numeric_score || 0) : 0;
+
+            try {
+                const res = await fetch('/api/analyze-move/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+                    body: JSON.stringify({ fen: fen, prev_score: prevScore })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    analysisCache[index] = data;
+                    updateUI(data, index);
+                }
+            } catch (e) {}
+        }
+
+        function updateUI(data, index) {
+            if (index === currentMoveIndex) {
+                $('#bestMove').text(data.best_move);
+                $('#evalScore').text(data.score > 0 ? '+' + data.score : data.score);
+                
+                let percentage = 50 + (data.numeric_score / 20); 
+                percentage = Math.max(5, Math.min(95, percentage));
+                $('#evalBar').css('width', percentage + '%');
+                
+                let status = "Teng pozitsiya";
+                if (data.numeric_score > 200) status = "Oqlar ustun";
+                else if (data.numeric_score > 50) status = "Oqlar biroz yaxshi";
+                else if (data.numeric_score < -200) status = "Qoralar ustun";
+                else if (data.numeric_score < -50) status = "Qoralar biroz yaxshi";
+                $('#game-title').text(status + " (" + data.score + ")");
+            }
+
+            const labelEl = $(`#label-${index}`);
+            const cellEl = $(`#move-${index}`);
+            if (labelEl.length) {
+                const q = data.quality;
+                const colors = {
+                    'Best': '#10b981',
+                    'Good': '#3b82f6',
+                    'Inaccuracy': '#f59e0b',
+                    'Mistake': '#ef4444',
+                    'Blunder': '#7f1d1d'
+                };
+                const color = colors[q] || '#475569';
+                labelEl.text(q).css('background', color);
+                cellEl.addClass('analyzed');
+            }
+        }
+
+        function goToMove(index) {
+            if (index < 0 || index >= moveHistory.length) return;
+            currentMoveIndex = index;
+            board.position(moveHistory[index]);
+            
+            $('.move-cell').removeClass('active');
+            $(`#move-${index}`).addClass('active');
+
+            const moveEl = document.getElementById(`move-${index}`);
+            if (moveEl) moveEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+
+            if (analysisCache[index]) updateUI(analysisCache[index], index);
+            else {
+                $('#bestMove').text("...");
+                $('#evalScore').text("...");
+                analyzeMove(index);
+            }
+        }
+
+        $(document).ready(init);
+    </script>
+</body>
+</html>

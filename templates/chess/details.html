@@ -1,0 +1,334 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Axadio Chess | Batafsil</title>
+    <style>
+        :root {
+            --bg: #0b0f1a;
+            --panel: #1f2937;
+            --text: #f9fafb;
+            --muted: #94a3b8;
+            --line: #334155;
+            --accent: #3b82f6;
+            --block-bg: rgba(31, 41, 55, 0.7);
+            --surface: rgba(15, 23, 42, 0.4);
+            --gold: #fbbf24;
+            --glass: rgba(255, 255, 255, 0.03);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #0b0f1a;
+            color: var(--text);
+            font-family: "Segoe UI", Roboto, sans-serif;
+            padding: 24px;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .spotlight-bg {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background: radial-gradient(600px circle at var(--x, 50%) var(--y, 50%), rgba(59, 130, 246, 0.1), transparent 80%);
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .title {
+            margin: 0;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, #fff, #3b82f6);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            padding: 30px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .section:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-top: 0;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title i { font-size: 1.8rem; }
+
+        .content {
+            line-height: 1.7;
+            color: #d1d5db;
+        }
+
+        .list-item {
+            margin-bottom: 15px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .list-item::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .tech-card {
+            background: var(--glass);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .button-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .button-desc {
+            background: var(--glass);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        .btn-name {
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 24px;
+            background: var(--accent);
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 700;
+            margin-top: 20px;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+        }
+
+        .back-btn:hover {
+            background: #2563eb;
+            transform: scale(1.05);
+        }
+
+        body.light-mode {
+            --bg: #f8fafc;
+            --text: #0f172a;
+            --muted: #475569;
+            --accent: #2563eb;
+            --surface: #ffffff;
+            --line: #e2e8f0;
+            --glass: rgba(0, 0, 0, 0.04);
+        }
+
+        body.light-mode .content { color: #334155; }
+        body.light-mode .section { box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        body.light-mode .btn-name, body.light-mode h3 { color: #0f172a !important; }
+
+        body.light-mode .title {
+            background: linear-gradient(90deg, #1e293b, #2563eb);
+            background-clip: text;
+            -webkit-background-clip: text;
+        }
+
+        @media (max-width: 600px) {
+            .button-grid { grid-template-columns: 1fr; }
+            .title { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="spotlight-bg" id="spotlight"></div>
+
+    <div class="container">
+        <div class="header">
+            <h1 class="title">Axadio Chess Batafsil</h1>
+            <p style="color: var(--muted);">Loyiha haqida to'liq ma'lumot va texnik tavsif</p>
+        </div>
+
+        <!-- 1. Requirements Section -->
+        <div class="section">
+            <h2 class="section-title">🚀 Loyihani Qurish Uchun</h2>
+            <div class="content">
+                Axadio Chess zamonaviy texnologiyalar asosida qurilgan bo'lib, uning ishlashi uchun quyidagi asosiy vositalar zarur:
+                <div class="tech-grid">
+                    <div class="tech-card">🐍 Python 3.10+</div>
+                    <div class="tech-card">🌐 Django 5.0+</div>
+                    <div class="tech-card">♟️ python-chess</div>
+                    <div class="tech-card">🗄️ SQLite / PostgreSQL</div>
+                    <div class="tech-card">🎨 CSS3 Glassmorphism</div>
+                    <div class="tech-card">⚡ JavaScript (ES6+)</div>
+                </div>
+                <p style="margin-top: 15px;">Loyiha to'liq "Server-Side Rendering" va "Client-Side Logic" uyg'unligida ishlaydi. Real-vaqtda o'yinlar uchun AJAX va kesh mexanizmlari qo'llanilgan.</p>
+            </div>
+        </div>
+
+        <!-- 2. UI Description Section -->
+        <div class="section">
+            <h2 class="section-title">💎 Interfeys (UI) Tavsifi</h2>
+            <div class="content">
+                Interfeys foydalanuvchiga yuqori darajadagi tajriba (UX) taqdim etish uchun maxsus dizayn elementlaridan iborat:
+                <div class="list-item"><strong>Glassmorphism:</strong> Shaffof panellar va xiralashtirilgan fon effektlari orqali chuqurlik hissi yaratilgan.</div>
+                <div class="list-item"><strong>Dynamic Spotlight:</strong> Sichqoncha harakatiga qarab o'zgaruvchan yoritish effekti interfeysni jonlantiradi.</div>
+                <div class="list-item"><strong>Theme Engine:</strong> Tungi va kunduzgi rejimlar foydalanuvchi tanloviga qarab butun interfeysni bir zumda o'zgartiradi.</div>
+                <div class="list-item"><strong>Responsive Layout:</strong> Har qanday qurilma (mobil, planshet, desktop) uchun mukammal moslashuvchanlik.</div>
+                <div class="list-item"><strong>Interactive Board:</strong> Shaxmat taxtasi jonli animatsiyalar va legal yurishlarni vizual ko'rsatish funksiyasiga ega.</div>
+            </div>
+        </div>
+
+        <!-- 3. Button Details Section -->
+        <div class="section">
+            <h2 class="section-title">🕹️ Tugmalar va Funksiyalar (Batafsil)</h2>
+            
+            <div class="tech-grid" style="grid-template-columns: 1fr; gap: 20px;">
+                <!-- Lobby -->
+                <div class="button-desc">
+                    <h3 style="color: var(--accent); margin-bottom: 10px;">🏠 Asosiy Lobby</h3>
+                    <div class="list-item"><strong>O'ynash (Menu):</strong> Onlayn yoki Botga qarshi o'yinni tanlash uchun ochiladigan ro'yxat.</div>
+                    <div class="list-item"><strong>🔍 Raqib topish:</strong> Global matchmaking tizimi orqali real foydalanuvchilar bilan o'ynash uchun navbatga turish.</div>
+                    <div class="list-item"><strong>🤖 AI bilan:</strong> Axadio AI botiga qarshi turli qiyinlikda mashq qilish.</div>
+                    <div class="list-item"><strong>👥 Do'stlar:</strong> Do'stlaringiz bilan chatlashish va ularga shaxsiy o'yin takliflarini yuborish.</div>
+                    <div class="list-item"><strong>💬 Xabarlar:</strong> Tizimdan kelgan yangiliklar va o'yin natijalari haqida bildirishnomalar.</div>
+                    <div class="list-item"><strong>⚙️ Sozlamalar:</strong> Profil rasmi, til, taxta mavzusi va xavfsizlik sozlamalari.</div>
+                    <div class="list-item"><strong>🍦 Muzqaymoq haqqi:</strong> Loyihani qo'llab-quvvatlash uchun ixtiyoriy xayriya qilish.</div>
+                    <div class="list-item"><strong>🚪 Chiqish:</strong> Profilingizdan xavfsiz chiqish.</div>
+                </div>
+
+                <!-- Matchmaking -->
+                <div class="button-desc">
+                    <h3 style="color: var(--accent); margin-bottom: 10px;">🔍 Matchmaking (Raqib topish)</h3>
+                    <div class="list-item"><strong>Vaqt tanlash (1m, 3m, 5m, 10m, ∞):</strong> O'yin tezligini (Bullet, Blitz, Rapid yoki Classic) belgilash.</div>
+                    <div class="list-item"><strong>Raqib izlash:</strong> Tanlangan vaqt bo'yicha global qidiruvni boshlash.</div>
+                    <div class="list-item"><strong>Bekor qilish:</strong> Navbatdan chiqish va qidiruvni to'xtatish.</div>
+                </div>
+
+                <!-- AI Section -->
+                <div class="button-desc">
+                    <h3 style="color: var(--accent); margin-bottom: 10px;">🤖 AI bilan o'yin</h3>
+                    <div class="list-item"><strong>Daraja nuqtalari (1-5):</strong> Botning aqllilik darajasini tanlash (1 - Yangi o'rganuvchilar uchun, 5 - Tajribali o'yinchilar uchun).</div>
+                    <div class="list-item"><strong>AI Yordam (Toggle):</strong> Har bir yurishdan keyin botning fikrini (chatda) ko'rsatish.</div>
+                    <div class="list-item"><strong>Optimal Yurish (Toggle):</strong> Taxtada eng yaxshi yurishni yashil rang bilan belgilab berish.</div>
+                    <div class="list-item"><strong>Yangi o'yin:</strong> Joriy partiyani tugatib, yangisini boshlash.</div>
+                    <div class="list-item"><strong>⬅ Oldingi / Keyingi ➡:</strong> Yurilgan qadamlarni tahlil qilish uchun orqaga va oldinga qaytarish.</div>
+                    <div class="list-item"><strong>📊 Tahlil qilish:</strong> Butun o'yin davomida qayerda xato qilganingizni aniqlash (Game Review).</div>
+                    <div class="list-item"><strong>Taslim bo'lish:</strong> O'yinni to'xtatish va mag'lubiyatni tan olish (Ehtiyot bo'ling!).</div>
+                </div>
+
+                <!-- Friends Section -->
+                <div class="button-desc">
+                    <h3 style="color: var(--accent); margin-bottom: 10px;">👥 Do'stlar va Chat</h3>
+                    <div class="list-item"><strong>+ (Qo'shish):</strong> Username orqali yangi foydalanuvchini do'stlar ro'yxatiga taklif qilish.</div>
+                    <div class="list-item"><strong>TAKILF ♟️:</strong> Tanlangan do'stga ma'lum bir vaqt nazorati bilan o'yinga chaqiruv yuborish.</div>
+                    <div class="list-item"><strong>Yuborish (Send):</strong> Chatda matnli xabar yuborish.</div>
+                    <div class="list-item"><strong>Qabul qilish (Accept):</strong> Kelgan o'yin taklifini qabul qilib, darhol o'yinni boshlash.</div>
+                </div>
+
+                <!-- Settings Section -->
+                <div class="button-desc">
+                    <h3 style="color: var(--accent); margin-bottom: 10px;">⚙️ Sozlamalar</h3>
+                    <div class="list-item"><strong>Rasm yuklash:</strong> Kompyuter yoki telefondan profil uchun rasm tanlash.</div>
+                    <div class="list-item"><strong>Til (UZ, EN, RU):</strong> Butun interfeys tilini bir zumda almashtirish.</div>
+                    <div class="list-item"><strong>Dark/Light Mode:</strong> Tungi yoki kunduzgi rejimni yoqish.</div>
+                    <div class="list-item"><strong>Taxta mavzulari:</strong> Shaxmat taxtasi ranglarini (Classic, Ocean, Forest, Wood) o'zgartirish.</div>
+                    <div class="list-item"><strong>Ovoz / Push (Toggle):</strong> Yurish ovozlari va bildirishnomalarni boshqarish.</div>
+                    <div class="list-item"><strong>Saqlash:</strong> Barcha o'zgarishlarni profilingizda doimiy saqlash.</div>
+                </div>
+
+                <!-- Game Controls -->
+                <div class="button-desc">
+                    <h3 style="color: var(--accent); margin-bottom: 10px;">⚔️ O'yin Ichidagi Amallar</h3>
+                    <div class="list-item"><strong>Durang 🤝:</strong> Raqibga o'yinni durang bilan yakunlashni taklif qilish.</div>
+                    <div class="list-item"><strong>Taslim 🏳️:</strong> Mag'lubiyatni tan olish va joriy o'yinni yakunlash.</div>
+                    <div class="list-item"><strong>⬅️ / ➡️ (Navigation):</strong> O'yin davomida yoki undan keyin o'tilgan yurishlarni qayta ko'rish.</div>
+                    <div class="list-item"><strong>🔄 Yangilash:</strong> Agar internet uzilsa yoki holat kechiksa, o'yinni server bilan qayta yangilash.</div>
+                    <div class="list-item"><strong>Tahlil qilish:</strong> O'yin tugagach, har bir yurishingiz sifatini (Best, Mistake, Blunder) tahlil qilish.</div>
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align: center;">
+            <a href="{% url 'main_game' %}" class="back-btn">← Lobbyga qaytish</a>
+        </div>
+    </div>
+
+    <script>
+        const spotlight = document.getElementById('spotlight');
+        const updateSpotlight = (x, y) => {
+            spotlight.style.setProperty('--x', `${x}px`);
+            spotlight.style.setProperty('--y', `${y}px`);
+        };
+        window.addEventListener('mousemove', e => updateSpotlight(e.clientX, e.clientY));
+        
+        function updateUIFromMode() {
+            const mode = localStorage.getItem('ui_mode') || localStorage.getItem('theme') || 'dark';
+            document.body.className = mode + '-mode';
+        }
+        updateUIFromMode();
+    </script>
+</body>
+</html>

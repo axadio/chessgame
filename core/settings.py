@@ -78,8 +78,12 @@ WSGI_APPLICATION = 'core.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': 'axadio_chess', # Baza nomini kiriting
+        'USER': 'postgres',     # PostgreSQL foydalanuvchi nomi
+        'PASSWORD': 'anora',    # Parol o'rnatildi
+        'HOST': 'localhost',
+        'PORT': '5432',
     }
 }
 
@@ -118,7 +122,7 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [
     BASE_DIR / "static",
@@ -126,3 +130,5 @@ STATICFILES_DIRS = [
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+STOCKFISH_PATH = BASE_DIR / "tools" / "stockfish" / "dist" / "stockfish" / "stockfish-windows-x86-64.exe"

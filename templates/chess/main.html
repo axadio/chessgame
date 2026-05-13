@@ -15,10 +15,10 @@
             --accent: #3b82f6;
             --block-bg: rgba(31, 41, 55, 0.7);
             --surface: rgba(15, 23, 42, 0.4);
-            --neon-gold: #fbbf24;
+            --gold: #fbbf24;
         }
 
-        * { box-sizing: border-box; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        * { box-sizing: border-box; }
 
         body {
             margin: 0;
@@ -26,101 +26,247 @@
             background: #0b0f1a;
             color: var(--text);
             font-family: "Segoe UI", Roboto, sans-serif;
-            padding: 15px;
+            padding: 16px;
             overflow-x: hidden;
         }
 
         .spotlight-bg {
             position: fixed;
-            top: 0; left: 0; width: 100vw; height: 100vh;
-            pointer-events: none; z-index: 0;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
             background: radial-gradient(600px circle at var(--x, 50%) var(--y, 50%), rgba(59, 130, 246, 0.1), transparent 80%);
         }
 
-        .emoji-rain {
-            position: fixed;
-            top: -50px;
-            font-size: 20px;
-            z-index: 999;
-            pointer-events: none;
-            animation: fall linear forwards;
+        .layout {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
         }
 
-        @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+        .topbar { text-align: center; margin-bottom: 8px; }
+        .title {
+            margin: 0;
+            font-size: 1.9rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, #fff, #94a3b8);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
 
-        .layout { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
-
-        .topbar { margin-bottom: 15px; text-align: center; }
-        .title { margin: 0; font-size: 1.8rem; font-weight: 800; background: linear-gradient(90deg, #fff, #94a3b8); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-
-        .main-grid { display: grid; grid-template-columns: 1fr 280px; gap: 20px; }
+        .main-grid { display: grid; grid-template-columns: 1fr 300px; gap: 20px; }
 
         .game-area {
-            flex: 1; min-height: 350px; background: var(--surface); border: 1px solid var(--line);
-            border-radius: 20px; backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;
+            min-height: 370px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
         }
 
         .chess-placeholder {
-            width: min(300px, 80vw); height: min(300px, 80vw); display: grid; grid-template-columns: repeat(8, 1fr); border: 2px solid #334155; opacity: 0.15;
+            width: min(320px, 80vw);
+            height: min(320px, 80vw);
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            border: 2px solid #334155;
+            opacity: 0.15;
         }
-        .chess-placeholder div { aspect-ratio: 1/1; }
+
+        .chess-placeholder div { aspect-ratio: 1 / 1; }
         .chess-placeholder div:nth-child(odd) { background: #475569; }
         .chess-placeholder div:nth-child(even) { background: #1e293b; }
 
+        .status-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 15px; }
+        .status-card {
+            background: var(--block-bg);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .status-label { font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+        .status-value { font-size: 1.3rem; font-weight: 800; }
+
         .right-panel { display: flex; flex-direction: column; gap: 12px; }
-        .account-panel { display: flex; align-items: center; gap: 12px; background: var(--block-bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
-        .avatar { width: 45px; height: 45px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; background: linear-gradient(135deg, #3b82f6, #06b6d4); font-size: 1.2rem; }
-        
+        .account-panel {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--block-bg);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 12px;
+        }
+
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            background: linear-gradient(135deg, #3b82f6, #06b6d4);
+            font-size: 1.2rem;
+            overflow: hidden;
+        }
+
+        .avatar img { width: 100%; height: 100%; object-fit: cover; }
         .actions { display: flex; flex-direction: column; gap: 8px; }
-        
-        /* Dropdown System */
+
         .dropdown-wrapper { position: relative; width: 100%; }
-        
+
         .main-btn {
-            display: flex; align-items: center; justify-content: space-between;
-            width: 100%; padding: 14px 16px; border-radius: 12px;
-            background: var(--block-bg); border: 1px solid var(--line);
-            color: var(--text); font-weight: 600; cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 12px;
+            background: var(--block-bg);
+            border: 1px solid var(--line);
+            color: var(--text);
+            font-weight: 600;
+            cursor: pointer;
         }
 
         .dropdown-options {
-            max-height: 0; opacity: 0; overflow: hidden;
-            display: flex; flex-direction: column; gap: 5px;
-            transition: all 0.4s ease;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            transition: all 0.35s ease;
         }
 
         .dropdown-wrapper:hover .dropdown-options,
         .dropdown-wrapper:focus-within .dropdown-options {
-            max-height: 250px; opacity: 1; margin-top: 8px; padding-bottom: 5px;
+            max-height: 180px;
+            opacity: 1;
+            margin-top: 8px;
+            padding-bottom: 5px;
         }
 
-        .sub-btn {
-            padding: 12px 16px; border-radius: 10px; background: rgba(0,0,0,0.3); border: 1px solid var(--line);
-            color: #d1d5db; font-size: 0.9rem; text-decoration: none; display: flex; align-items: center; gap: 10px;
-        }
-        .sub-btn:hover { border-color: var(--accent); color: white; background: rgba(59, 130, 246, 0.1); }
-
-        /* Standalone Buttons */
-        .action-link {
-            display: flex; align-items: center; justify-content: space-between;
-            text-decoration: none; border: 1px solid var(--line); border-radius: 12px;
-            padding: 14px 16px; color: var(--text); font-weight: 600;
+        .sub-btn, .action-link {
+            padding: 12px 16px;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: var(--text);
             background: var(--block-bg);
         }
-        .action-link:hover { border-color: var(--accent); background: rgba(59, 130, 246, 0.1); }
 
-        .donate-btn:hover { color: var(--neon-gold); border-color: var(--neon-gold); }
-        .logout-btn { border-color: rgba(239, 68, 68, 0.3); color: #fca5a5; }
+        .sub-btn:hover, .action-link:hover {
+            border-color: var(--accent);
+            background: rgba(59, 130, 246, 0.1);
+        }
 
-        .status-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 15px; }
-        .status-card { background: var(--block-bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center; }
-        .status-label { font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
-        .status-value { font-size: 1.3rem; font-weight: 800; color: #fff; }
+        .donate-btn:hover { color: var(--gold); border-color: var(--gold); }
+        .logout-btn { border-color: rgba(239, 68, 68, 0.35); color: #fca5a5; }
 
-        @media (max-width: 850px) { 
-            .main-grid { grid-template-columns: 1fr; } 
-            .right-panel { order: 2; }
-            .left-content { order: 1; }
+        .leaderboard-panel {
+            margin-top: 20px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            overflow: hidden;
+            backdrop-filter: blur(15px);
+        }
+        .panel-header {
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--line);
+            background: rgba(255,255,255,0.02);
+        }
+        .panel-header h2 { margin: 0; font-size: 1.2rem; font-weight: 800; color: #fff; }
+        .badge {
+            background: var(--accent); color: white; padding: 4px 10px; border-radius: 20px;
+            font-size: 0.7rem; font-weight: 800; letter-spacing: 1px;
+        }
+
+        .leaderboard-list { display: flex; flex-direction: column; }
+        .lb-item {
+            display: flex; align-items: center; gap: 15px; padding: 12px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            transition: 0.2s;
+        }
+        .lb-item:last-child { border-bottom: none; }
+        .lb-item:hover { background: rgba(255,255,255,0.05); }
+        .lb-me { background: rgba(59, 130, 246, 0.1); }
+
+        .lb-rank {
+            width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 0.85rem; color: var(--muted); background: rgba(255,255,255,0.05);
+        }
+        .lb-item:nth-child(1) .lb-rank { background: #fbbf24; color: #000; box-shadow: 0 0 15px rgba(251, 191, 36, 0.3); }
+        .lb-item:nth-child(2) .lb-rank { background: #e2e8f0; color: #000; }
+        .lb-item:nth-child(3) .lb-rank { background: #cd7f32; color: #fff; }
+
+        .lb-avatar {
+            width: 36px; height: 36px; border-radius: 10px; background: var(--accent);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 800; color: white; overflow: hidden;
+        }
+        .lb-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .lb-name { flex: 1; font-weight: 600; font-size: 0.95rem; color: #f1f5f9; }
+        .lb-rating { font-weight: 800; color: var(--accent); display: flex; align-items: center; gap: 5px; }
+        .rating-icon { font-size: 0.8rem; }
+
+        body.light-mode {
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --accent: #2563eb;
+            color: #1e293b;
+        }
+        body.light-mode .top-bar, body.light-mode .leaderboard-panel, body.light-mode .status-card, body.light-mode .right-panel {
+            background: #ffffff; border: 1px solid #e2e8f0; color: #1e293b;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            backdrop-filter: none;
+        }
+        body.light-mode h1, body.light-mode h2, body.light-mode h3 { color: #0f172a; }
+        body.light-mode .lb-item:hover { background: #f8fafc; }
+        body.light-mode .lb-me { background: #eff6ff !important; border-color: #bfdbfe; }
+        body.light-mode .game-area { background: #e2e8f0; }
+
+        .center-leaderboard {
+            width: 100%;
+            height: 100%;
+            margin-top: 0;
+            border-radius: 0;
+            border: none;
+            background: transparent;
+        }
+        .center-leaderboard .lb-item {
+            padding: 15px 25px;
+            font-size: 1.05rem;
+        }
+        .center-leaderboard .lb-avatar {
+            width: 42px; height: 42px;
+        }
+        .lb-empty { padding: 40px; text-align: center; color: var(--muted); }
+
+        @media (max-width: 850px) {
+            .main-grid { grid-template-columns: 1fr; }
+            .status-row { grid-template-columns: 1fr 1fr; }
         }
     </style>
 </head>
@@ -128,35 +274,67 @@
     <div class="spotlight-bg" id="spotlight"></div>
 
     <div class="layout">
-        <div class="topbar"><h1 class="title">Axadio Chess</h1></div>
+        <div class="topbar">
+            <h1 class="title">Axadio Chess</h1>
+        </div>
 
         <div class="main-grid">
-            <div class="left-content">
+            <div>
                 <div class="game-area">
-                    <div class="chess-placeholder" id="board"></div>
-                    <div style="position: absolute; text-align: center; z-index: 2; background: rgba(11, 15, 26, 0.6); padding: 15px; border-radius: 15px; backdrop-filter: blur(5px);">
-                        <h2 style="margin: 0; font-size: 1.1rem;">Navbatingizni kuting</h2>
+                    <!-- Leaderboard Section in Center -->
+                    <div class="leaderboard-panel center-leaderboard">
+                        <div class="panel-header">
+                            <h2>🏆 Global Leaderboard (Top 10)</h2>
+                            <span class="badge">SEASON 1</span>
+                        </div>
+                        <div class="leaderboard-list">
+                            {% for lb_user in leaderboard %}
+                                <div class="lb-item {% if lb_user == user %}lb-me{% endif %}">
+                                    <div class="lb-rank">{{ forloop.counter }}</div>
+                                    <div class="lb-avatar">
+                                        {% if lb_user.profilephoto %}
+                                            <img src="{{ lb_user.profilephoto.url }}" alt="{{ lb_user.username }}">
+                                        {% else %}
+                                            {{ lb_user.username|slice:":1"|upper }}
+                                        {% endif %}
+                                    </div>
+                                    <div class="lb-name">{{ lb_user.username }}</div>
+                                    <div class="lb-rating">
+                                        <span class="rating-icon">⭐</span>
+                                        {{ lb_user.rating }}
+                                    </div>
+                                </div>
+                            {% empty %}
+                                <div class="lb-empty">Hozircha reyting ma'lumotlari yo'q.</div>
+                            {% endfor %}
+                        </div>
                     </div>
                 </div>
 
                 <div class="status-row">
                     <div class="status-card">
-                        <div class="status-label">🟢 Onlayn</div>
-                        <div class="status-value">{{ online_count|default:"2" }}</div>
+                        <div class="status-label">Jami foydalanuvchilar</div>
+                        <div class="status-value">{{ total_users|default:"0" }}</div>
                     </div>
                     <div class="status-card">
-                        <div class="status-label">🎮 O'yinda</div>
-                        <div class="status-value">{{ in_game_count|default:"0" }}</div>
+                        <div class="status-label">Bugun qo'shilganlar</div>
+                        <div class="status-value">{{ today_joined|default:"0" }}</div>
                     </div>
                 </div>
             </div>
 
             <aside class="right-panel">
                 <div class="account-panel">
-                    <div class="avatar">{{ user.username|slice:":1"|upper|default:"A" }}</div>
-                    <div class="account-meta">
-                        <div style="font-weight: 700;">{{ user.username|default:"axadio" }}</div>
-                        <div style="color: #22c55e; font-size: 0.75rem;">Reyting: {{ user_rating|default:"1000" }}</div>
+                    <div class="avatar">
+                        {% if avatar_url %}
+                            <img src="{{ avatar_url }}" alt="{{ user.username }}">
+                        {% else %}
+                            {{ user.username|slice:":1"|upper|default:"A" }}
+                        {% endif %}
+                    </div>
+                    <div>
+                        <div style="font-weight:700;">{{ user.username|default:"axadio" }}</div>
+                        <div style="color:#22c55e; font-size:0.78rem;">Reyting: {{ user_rating|default:"1000" }}</div>
                     </div>
                 </div>
 
@@ -164,23 +342,25 @@
                     <div class="dropdown-wrapper" tabindex="0">
                         <div class="main-btn"><span>🎮 O'ynash</span> <span>↓</span></div>
                         <div class="dropdown-options">
-                            <a href="{% url 'play' %}" class="sub-btn">🔍 Raqib topish</a>
-                            <a href="{% url 'play' %}" class="sub-btn">👥 Do'stim bilan</a>
-                            <a href="{% url 'play_with_ai' %}" class="sub-btn">🤖 AI bilan</a>
+                            <a href="{% url 'multiplayer' %}" class="sub-btn"><span>🔍 Raqib topish</span><span>→</span></a>
+                            <a href="{% url 'play_with_ai' %}" class="sub-btn"><span>🤖 AI bilan</span><span>→</span></a>
                         </div>
                     </div>
 
-                    <a class="action-link" href="{% url 'settings' %}"><span>⚙️ Sozlamalar</span> <span>→</span></a>
-                    
+                    <a class="action-link" href="{% url 'friends' %}"><span>👥 Do'stlar</span><span>→</span></a>
+                    <a class="action-link" href="{% url 'messages' %}"><span>💬 Xabarlar</span><span>→</span></a>
+                    <a class="action-link" href="{% url 'settings' %}"><span>⚙️ Sozlamalar</span><span>→</span></a>
+                    <a class="action-link" href="{% url 'details' %}"><span>📄 Batafsil</span><span>→</span></a>
+
                     <div class="dropdown-wrapper" tabindex="0">
                         <div class="main-btn"><span>🎧 Support</span> <span>↓</span></div>
                         <div class="dropdown-options">
-                            <a href="https://t.me/ASADBEK_UMFT" target="_blank" class="sub-btn">✈️ Telegram</a>
-                            <a href="https://instagram.com/axadio_ff" target="_blank" class="sub-btn">📸 Instagram</a>
+                            <a href="https://t.me/ASADBEK_UMFT" target="_blank" class="sub-btn"><span>✈️ Telegram</span><span>→</span></a>
+                            <a href="https://instagram.com/axadio_ff" target="_blank" class="sub-btn"><span>📸 Instagram</span><span>→</span></a>
                         </div>
                     </div>
 
-                    <a class="action-link donate-btn" href="{% url 'donate' %}"><span>🍨 Muzqaymoq haqqi</span> <span>→</span></a>
+                    <a class="action-link donate-btn" href="{% url 'donate' %}"><span>🍦 Muzqaymoq haqqi</span><span>→</span></a>
                     <a class="action-link logout-btn" href="{% url 'logout' %}"><span>🚪 Chiqish</span></a>
                 </div>
             </aside>
@@ -199,18 +379,11 @@
         window.addEventListener('mousemove', e => updateSpotlight(e.clientX, e.clientY));
         window.addEventListener('touchmove', e => updateSpotlight(e.touches[0].clientX, e.touches[0].clientY));
 
-        const emojis = ['♟️', '🏰', '👑', '✨', '🍦'];
-        function createEmoji() {
-            const emoji = document.createElement('div');
-            emoji.className = 'emoji-rain';
-            emoji.innerText = emojis[Math.floor(Math.random() * emojis.length)];
-            emoji.style.left = Math.random() * 100 + "vw";
-            emoji.style.animationDuration = Math.random() * 2 + 3 + "s";
-            emoji.style.opacity = Math.random() * 0.3 + 0.1;
-            document.body.appendChild(emoji);
-            setTimeout(() => emoji.remove(), 5000);
+        function updateUIFromMode() {
+            const mode = localStorage.getItem('ui_mode') || '{{ user.ui_mode }}';
+            document.body.className = mode + '-mode';
         }
-        setInterval(createEmoji, 700);
+        updateUIFromMode();
     </script>
 </body>
 </html>

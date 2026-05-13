@@ -1,0 +1,511 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Axadio Chess | Do'stlar va Chat</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --lavender-soft: #c4b5fd;
+            --lavender-bg: #ede9fe;
+            --orange-glow: rgba(251, 146, 60, 0.55);
+            --purple-glow: rgba(168, 85, 247, 0.58);
+            --accent: #3b82f6;
+            --muted: #94a3b8;
+            --line: rgba(255, 255, 255, 0.1);
+        }
+
+        * { box-sizing: border-box; transition: all 0.2s ease; }
+
+        body {
+            margin: 0;
+            height: 100vh;
+            background: radial-gradient(circle at top, #1e293b, var(--bg));
+            color: white;
+            font-family: "Inter", "Segoe UI", sans-serif;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-shrink: 0;
+        }
+
+        .header h1 { margin: 0; font-size: 1.8rem; font-weight: 800; background: linear-gradient(90deg, #fff, var(--lavender-soft)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .header p { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+
+        .back-btn {
+            text-decoration: none; color: white; border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.05); padding: 10px 18px; border-radius: 12px;
+            backdrop-filter: blur(10px); font-weight: 600;
+        }
+        .back-btn:hover { background: rgba(255, 255, 255, 0.1); transform: translateX(-5px); }
+
+        .app-container {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 20px;
+            min-height: 0;
+        }
+
+        .panel {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+
+        /* Sidebar: Friends List */
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.03);
+        }
+        
+        .add-friend-box {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        
+        .add-friend-box input {
+            flex: 1;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--line);
+            color: white;
+            padding: 12px;
+            border-radius: 12px;
+            outline: none;
+            font-size: 0.9rem;
+        }
+        .add-friend-box input:focus { border-color: var(--accent); box-shadow: 0 0 15px rgba(59, 130, 246, 0.2); }
+        
+        .add-friend-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 0 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        .add-friend-btn:hover { background: #2563eb; transform: scale(1.05); }
+
+        .friend-list-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .friend-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px;
+            border-radius: 16px;
+            cursor: pointer;
+            margin-bottom: 4px;
+        }
+        .friend-item:hover { background: rgba(255, 255, 255, 0.05); }
+        .friend-item.active { background: rgba(59, 130, 246, 0.15); border: 1px solid rgba(59, 130, 246, 0.3); }
+
+        .avatar {
+            width: 48px; height: 48px; border-radius: 14px;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white; display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem; font-weight: 800; overflow: hidden;
+            flex-shrink: 0; box-shadow: 0 8px 16px rgba(59, 130, 246, 0.2);
+        }
+        .avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+        .friend-info { flex: 1; min-width: 0; }
+        .friend-name { font-weight: 700; font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .friend-status { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+        /* Chat Area */
+        .chat-area { flex: 1; display: flex; flex-direction: column; height: 100%; }
+        
+        .chat-empty {
+            flex: 1; display: flex; align-items: center; justify-content: center;
+            color: var(--muted); font-size: 1.1rem; flex-direction: column; gap: 15px;
+            text-align: center; padding: 40px;
+        }
+        .chat-empty svg { width: 80px; height: 80px; opacity: 0.2; }
+
+        .chat-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.02);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .chat-header-user { display: flex; align-items: center; gap: 14px; }
+        .chat-actions { display: flex; align-items: center; gap: 12px; }
+
+        .time-select {
+            background: rgba(15, 23, 42, 0.6); border: 1px solid var(--line); color: white;
+            padding: 10px 14px; border-radius: 12px; outline: none; font-weight: 600; font-size: 0.85rem;
+        }
+        
+        .invite-btn {
+            background: linear-gradient(135deg, #10b981, #059669); color: white;
+            border: none; padding: 10px 20px; border-radius: 12px; cursor: pointer;
+            font-weight: 700; display: flex; align-items: center; gap: 8px;
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.2);
+            font-size: 0.9rem;
+        }
+        .invite-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 25px rgba(16, 185, 129, 0.3); }
+
+        .chat-messages {
+            flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 18px;
+            background: radial-gradient(circle at center, rgba(30, 41, 59, 0.3), transparent);
+        }
+
+        .message { display: flex; flex-direction: column; max-width: 80%; }
+        .message.me { align-self: flex-end; align-items: flex-end; }
+        .message.them { align-self: flex-start; align-items: flex-start; }
+
+        .msg-bubble {
+            padding: 12px 18px; border-radius: 18px; font-size: 0.95rem; line-height: 1.5;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2); position: relative;
+        }
+        .message.me .msg-bubble { 
+            background: linear-gradient(135deg, #3b82f6, #2563eb); 
+            border-bottom-right-radius: 4px;
+            color: white;
+        }
+        .message.them .msg-bubble { 
+            background: rgba(255, 255, 255, 0.08); 
+            border: 1px solid var(--line);
+            border-bottom-left-radius: 4px;
+            color: #f1f5f9;
+        }
+        
+        .msg-time { font-size: 0.7rem; color: var(--muted); margin-top: 6px; opacity: 0.8; }
+
+        /* Invite Card in Chat */
+        .invite-card {
+            background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(196, 181, 253, 0.3);
+            border-radius: 16px; padding: 18px; width: 300px; display: flex; flex-direction: column; gap: 14px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+            backdrop-filter: blur(10px);
+        }
+        .invite-card-header { display: flex; align-items: center; gap: 10px; font-weight: 800; color: #fff; font-size: 1.05rem; }
+        .invite-card-body { font-size: 0.9rem; color: var(--muted); line-height: 1.4; }
+        .invite-btn-accept {
+            background: linear-gradient(135deg, #10b981, #059669); color: white; border: none; padding: 12px; border-radius: 12px;
+            cursor: pointer; font-weight: 800; text-align: center; width: 100%; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+        }
+        .invite-btn-accept:hover { transform: scale(1.02); filter: brightness(1.1); }
+        .invite-btn-disabled {
+            background: rgba(255,255,255,0.05); color: var(--muted); border: 1px dashed var(--line);
+            padding: 12px; border-radius: 12px; text-align: center; width: 100%; font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .chat-input-area {
+            padding: 16px 24px; border-top: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.02); display: flex; gap: 12px;
+        }
+        .chat-input {
+            flex: 1; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--line); color: white;
+            padding: 14px 18px; border-radius: 14px; outline: none; font-size: 0.95rem;
+        }
+        .chat-input:focus { border-color: var(--accent); box-shadow: 0 0 15px rgba(59, 130, 246, 0.1); }
+        .send-btn {
+            background: var(--accent); color: white; border: none; width: 52px; height: 52px; border-radius: 14px;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+        }
+        .send-btn:hover { background: #2563eb; transform: scale(1.05); }
+
+        .toast-container { position: fixed; bottom: 30px; right: 30px; display: flex; flex-direction: column; gap: 12px; z-index: 9999; }
+        .toast {
+            background: rgba(30, 41, 59, 0.95); border: 1px solid var(--line); color: white;
+            padding: 16px 24px; border-radius: 14px; box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+            backdrop-filter: blur(10px); animation: toastIn 0.4s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+            display: flex; align-items: center; gap: 10px; font-weight: 600;
+        }
+        .toast.success { border-left: 5px solid #10b981; }
+        .toast.error { border-left: 5px solid #ef4444; }
+
+        @keyframes toastIn { from { transform: translateX(100%) scale(0.8); opacity: 0; } to { transform: translateX(0) scale(1); opacity: 1; } }
+        
+        .loading { display: flex; justify-content: center; padding: 40px; color: var(--muted); }
+        .d-none { display: none !important; }
+        
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+
+        @media (max-width: 900px) {
+            .app-container { grid-template-columns: 1fr; }
+            .panel:first-child { height: 300px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div>
+            <h1>👥 Do'stlar va Chat</h1>
+            <p>Muloqot qiling va do'stlarni o'yinga chorlang</p>
+        </div>
+        <a class="back-btn" href="{% url 'main_game' %}">🏠 Orqaga</a>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar: Friends List -->
+        <div class="panel">
+            <div class="sidebar-header">
+                <div style="font-weight: 800; font-size: 1.1rem; color: var(--lavender-soft);">Do'st qo'shish</div>
+                <div class="add-friend-box">
+                    <input type="text" id="friendUsernameInput" placeholder="Username..." autocomplete="off">
+                    <button class="add-friend-btn" id="addFriendBtn">+</button>
+                </div>
+            </div>
+            <div class="friend-list-container" id="friendsList">
+                {% for friend in friends %}
+                    <div class="friend-item" data-friend-id="{{ friend.id }}" data-friend-name="{{ friend.username }}" data-friend-rating="{{ friend.rating }}">
+                        <div class="avatar">
+                            {% if friend.profilephoto %}
+                                <img src="{{ friend.profilephoto.url }}" alt="{{ friend.username }}">
+                            {% else %}
+                                {{ friend.username|slice:":1"|upper }}
+                            {% endif %}
+                        </div>
+                        <div class="friend-info">
+                            <div class="friend-name">{{ friend.username }}</div>
+                            <div class="friend-status">Rating: {{ friend.rating }}</div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="chat-empty" style="padding-top: 60px;">
+                        <div style="font-size: 3rem; opacity: 0.3;">🏜️</div>
+                        <div style="font-size: 0.9rem; color: var(--muted); margin-top: 10px;">Hali do'stlar yo'q.<br>Foydalanuvchi qidirib ko'ring.</div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Main Area: Chat -->
+        <div class="panel">
+            <!-- Empty state -->
+            <div id="chatEmptyState" class="chat-empty">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z"></path></svg>
+                <div style="font-weight: 600;">Suhbatni boshlash uchun do'stingizni tanlang</div>
+                <div style="font-size: 0.9rem; opacity: 0.6; max-width: 250px;">Tanlangan do'stingiz bilan chatlashish va o'yinga taklif yuborish imkoniga ega bo'lasiz.</div>
+            </div>
+
+            <!-- Active chat state -->
+            <div id="activeChatView" class="chat-area d-none">
+                <div class="chat-header">
+                    <div class="chat-header-user">
+                        <div class="avatar" id="chatHeaderAvatar">?</div>
+                        <div>
+                            <div style="font-weight: 800; font-size: 1.1rem;" id="chatHeaderName">User</div>
+                            <div style="font-size: 0.8rem; color: var(--muted);" id="chatHeaderStatus">Rating: 1000</div>
+                        </div>
+                    </div>
+                    <div class="chat-actions">
+                        <select class="time-select" id="challengeTimeSelect">
+                            {% for option in time_options %}
+                                <option value="{{ option.value }}" {% if option.value == 600 %}selected{% endif %}>{{ option.label }}</option>
+                            {% endfor %}
+                        </select>
+                        <button class="invite-btn" id="sendChallengeBtn">TAKILF ♟️</button>
+                    </div>
+                </div>
+
+                <div class="chat-messages" id="chatMessages"></div>
+
+                <div class="chat-input-area">
+                    <input type="text" class="chat-input" id="chatInput" placeholder="Xabar yozing..." autocomplete="off">
+                    <button class="send-btn" id="sendMessageBtn">
+                        <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        const csrfToken = '{{ csrf_token }}';
+        const currentUserId = {{ user.id }};
+        let activeFriendId = null;
+        let chatPollInterval = null;
+
+        const friendsItems = document.querySelectorAll('.friend-item');
+        const emptyState = document.getElementById('chatEmptyState');
+        const activeChatView = document.getElementById('activeChatView');
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+        const chatHeaderName = document.getElementById('chatHeaderName');
+        const chatHeaderStatus = document.getElementById('chatHeaderStatus');
+        const chatHeaderAvatar = document.getElementById('chatHeaderAvatar');
+
+        function showToast(msg, type='success') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = (type === 'success' ? '✅ ' : '❌ ') + msg;
+            document.getElementById('toastContainer').appendChild(toast);
+            setTimeout(() => toast.remove(), 4000);
+        }
+
+        async function postJson(url, payload = {}) {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+                body: JSON.stringify(payload)
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || 'Xatolik yuz berdi');
+            return data;
+        }
+
+        // Add friend
+        document.getElementById('addFriendBtn').addEventListener('click', async () => {
+            const input = document.getElementById('friendUsernameInput');
+            const username = input.value.trim();
+            if (!username) return;
+            try {
+                await postJson('{% url "add_friend" %}', { username });
+                input.value = '';
+                showToast(`${username}ga do'stlik so'rovi yuborildi!`, 'success');
+                setTimeout(() => window.location.reload(), 1500);
+            } catch (err) { showToast(err.message, 'error'); }
+        });
+
+        // Select friend
+        friendsItems.forEach(item => {
+            item.addEventListener('click', () => {
+                friendsItems.forEach(f => f.classList.remove('active'));
+                item.classList.add('active');
+                activeFriendId = item.dataset.friendId;
+                chatHeaderName.textContent = item.dataset.friendName;
+                chatHeaderStatus.textContent = `Rating: ${item.dataset.friendRating}`;
+                
+                const img = item.querySelector('img');
+                if(img) chatHeaderAvatar.innerHTML = `<img src="${img.src}">`;
+                else chatHeaderAvatar.textContent = item.dataset.friendName.charAt(0).toUpperCase();
+
+                emptyState.classList.add('d-none');
+                activeChatView.classList.remove('d-none');
+                
+                loadMessages();
+                if(chatPollInterval) clearInterval(chatPollInterval);
+                chatPollInterval = setInterval(loadMessages, 3000);
+            });
+        });
+
+        function renderMessage(msg) {
+            const isMe = msg.sender_id == currentUserId;
+            const align = isMe ? 'me' : 'them';
+            let contentHTML = '';
+            
+            if (msg.is_invite) {
+                const statusText = msg.is_expired ? "Eskirgan / Bekor qilingan" : "Kutilmoqda...";
+                if (isMe) {
+                    contentHTML = `
+                        <div class="invite-card">
+                            <div class="invite-card-header">♟️ O'yinga Taklif</div>
+                            <div class="invite-card-body">${msg.text}</div>
+                            <div class="invite-btn-disabled">${statusText}</div>
+                        </div>
+                    `;
+                } else {
+                    if (msg.invite_status === 'pending' && !msg.is_expired) {
+                        contentHTML = `
+                            <div class="invite-card" style="border-color: #10b981;">
+                                <div class="invite-card-header" style="color: #10b981;">♟️ Yangi Taklif!</div>
+                                <div class="invite-card-body">${msg.text}</div>
+                                <button class="invite-btn-accept" onclick="acceptChallenge(${msg.challenge_id})">Qabul qilish</button>
+                            </div>
+                        `;
+                    } else {
+                        contentHTML = `
+                            <div class="invite-card">
+                                <div class="invite-card-header">♟️ O'yinga Taklif</div>
+                                <div class="invite-btn-disabled">Muddati o'tgan</div>
+                            </div>
+                        `;
+                    }
+                }
+            } else {
+                contentHTML = `<div class="msg-bubble">${msg.text}</div>`;
+            }
+
+            return `<div class="message ${align}">${contentHTML}<div class="msg-time">${msg.time}</div></div>`;
+        }
+
+        async function loadMessages() {
+            if(!activeFriendId) return;
+            try {
+                const response = await fetch(`/api/chat/${activeFriendId}/`);
+                const data = await response.json();
+                if(data.success) {
+                    const isAtBottom = chatMessages.scrollHeight - chatMessages.scrollTop <= chatMessages.clientHeight + 100;
+                    chatMessages.innerHTML = data.messages.map(renderMessage).join('');
+                    if(isAtBottom) chatMessages.scrollTop = chatMessages.scrollHeight;
+                }
+            } catch(e) {}
+        }
+
+        async function sendTextMessage() {
+            const text = chatInput.value.trim();
+            if(!text || !activeFriendId) return;
+            chatInput.value = '';
+            try {
+                await postJson('{% url "send_friend_message" %}', { friend_id: activeFriendId, text });
+                loadMessages();
+            } catch(e) { showToast(e.message, 'error'); }
+        }
+
+        document.getElementById('sendMessageBtn').addEventListener('click', sendTextMessage);
+        chatInput.addEventListener('keypress', (e) => { if(e.key === 'Enter') sendTextMessage(); });
+
+        document.getElementById('sendChallengeBtn').addEventListener('click', async () => {
+            if(!activeFriendId) return;
+            try {
+                const tc = document.getElementById('challengeTimeSelect').value;
+                await postJson('{% url "send_friend_challenge" %}', { friend_id: activeFriendId, time_control: parseInt(tc) });
+                showToast("Taklif yuborildi!", 'success');
+                loadMessages();
+            } catch(e) { showToast(e.message, 'error'); }
+        });
+
+        window.acceptChallenge = async function(id) {
+            try {
+                const data = await postJson(`/game/multiplayer/challenge/${id}/respond/`, { action: 'accept' });
+                if (data.game_id) window.location.href = `/game/multiplayer/${data.game_id}/`;
+            } catch(e) { showToast(e.message, 'error'); loadMessages(); }
+        };
+
+        setInterval(async () => {
+            try {
+                const response = await fetch('{% url "matchmaking_status" %}');
+                const data = await response.json();
+                if (data.matched_game_id) window.location.href = `/game/multiplayer/${data.matched_game_id}/`;
+            } catch (e) {}
+        }, 3000);
+    </script>
+</body>
+</html>
